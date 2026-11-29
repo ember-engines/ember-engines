@@ -1,5 +1,6 @@
 import { module, test } from 'qunit';
 import Service from '@ember/service';
+import { associateDestroyableChild } from '@ember/destroyable';
 import { setupTest } from 'ember-qunit';
 import Engine from 'ember-engines-runtime/engine';
 import { loadEngine, setupEngine } from 'ember-engines-runtime/test-support';
@@ -55,6 +56,28 @@ module('Integration | engine router service', function (hooks) {
 
     Object.defineProperty(this.host, 'currentRouteName', { value: 'blog.post', configurable: true });
     assert.strictEqual(this.router.currentRouteName, 'post');
+  });
+
+  test('currentRouteName is null on a route outside the engine', function (assert) {
+    Object.defineProperty(this.host, 'currentRouteName', { value: 'items', configurable: true });
+    assert.strictEqual(this.router.currentRouteName, null);
+
+    // Share the mount point's prefix, but aren't inside it: another route, and
+    // the host's substates for entering the engine.
+    for (let value of ['blog-admin.index', 'blog_loading', 'blog_error']) {
+      Object.defineProperty(this.host, 'currentRouteName', { value, configurable: true });
+      assert.strictEqual(this.router.currentRouteName, null, value);
+    }
+  });
+
+  test('currentRouteName is null in a routeless instance', async function (assert) {
+    // What `{{mount}}` builds: no mount point.
+    let engine = this.owner.buildChildEngineInstance('blog');
+    associateDestroyableChild(this.owner, engine);
+    await engine.boot();
+
+    Object.defineProperty(this.host, 'currentRouteName', { value: 'blog.post', configurable: true });
+    assert.strictEqual(engine.lookup('service:router').currentRouteName, null);
   });
 
   test('route events take every Evented form on the host', function (assert) {

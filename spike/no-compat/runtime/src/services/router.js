@@ -21,6 +21,10 @@ export default class EngineRouterService extends Service {
 
   #routeName(name) {
     let { mountPoint } = this.#engine;
+    assert(
+      `A routeless engine has no routes of its own, so "${name}" can't be named. Use the *External methods for the host's routes.`,
+      mountPoint,
+    );
     return name === 'application' ? mountPoint : `${mountPoint}.${name}`;
   }
 
@@ -57,9 +61,12 @@ export default class EngineRouterService extends Service {
     let name = this.#host.currentRouteName;
     let { mountPoint } = this.#engine;
 
-    // Nothing has transitioned yet, as in a rendering test.
-    if (!name) return name;
+    // Null when none of the engine's routes is current: before the first
+    // transition (as in a rendering test), on a route outside the engine, or
+    // in a routeless instance, which has no mount point.
+    if (!name || !mountPoint) return null;
     if (name === mountPoint) return 'application';
+    if (!name.startsWith(`${mountPoint}.`)) return null;
     return name.slice(mountPoint.length + 1);
   }
 
