@@ -17,3 +17,8 @@ overrides:
 allowBuilds:
   "@parcel/watcher": false
   core-js: false
+
+# The release with the failed-bundle-load fix (embroider-build/embroider#2870),
+# published 2026-11-29 22:32 UTC. Drop this once it's a day old.
+minimumReleaseAgeExclude:
+  - "@embroider/router@4.0.1"
