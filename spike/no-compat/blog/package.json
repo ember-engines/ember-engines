@@ -68,7 +68,7 @@
     "@embroider/core": "^4.6.10",
     "@embroider/macros": "^1.21.4",
     "@embroider/router": "^4.0.1",
-    "@embroider/vite": "^1.8.1",
+    "@embroider/vite": "^1.8.3",
     "@glimmer/component": "^2.1.1",
     "@nullvoxpopuli/ember-rolldown": "3.0.1",
     "@rollup/plugin-babel": "^7.1.0",

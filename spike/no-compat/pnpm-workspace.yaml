@@ -22,3 +22,8 @@ allowBuilds:
 # published 2026-11-29 22:32 UTC. Drop this once it's a day old.
 minimumReleaseAgeExclude:
   - "@embroider/router@4.0.1"
+  # addon-dev's import.meta.glob expander (embroider-build/embroider#2871) and
+  # the vite JSON fix (#2865), published 2026-11-30 21:47 UTC. Drop these once
+  # they're a day old.
+  - "@embroider/addon-dev@8.6.0"
+  - "@embroider/vite@1.8.3"

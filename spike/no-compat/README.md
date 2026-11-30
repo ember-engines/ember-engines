@@ -11,9 +11,9 @@ lists each engine chunk as it loads.
 
 | Package | What it is |
 | --- | --- |
-| `runtime/` | The runtime pieces of v1 ember-engines, reworked for v2:<br>• `./engine` is an `Engine` base class that applies the host/engine contract (see below) without patching Ember;<br>• `buildRoutes`;<br>• a Glimmer `<LinkToExternal>`;<br>• `./services/router`, the engine's router service;<br>• `./vite`, with the host plugins `engines()` (registration) and `publicAssets()`;<br>• `./test-support`, with `setupEngine` and `loadEngine`;<br>• `./rollup`, with `expandGlob()` and `sass()`. |
+| `runtime/` | The runtime pieces of v1 ember-engines, reworked for v2:<br>• `./engine` is an `Engine` base class that applies the host/engine contract (see below) without patching Ember;<br>• `buildRoutes`;<br>• a Glimmer `<LinkToExternal>`;<br>• `./services/router`, the engine's router service;<br>• `./vite`, with the host plugins `engines()` (registration) and `publicAssets()`;<br>• `./test-support`, with `setupEngine` and `loadEngine`;<br>• `./rollup`, with `sass()`. |
 | `blog/` | A v2 lazy engine built with tsdown + `@nullvoxpopuli/ember-rolldown`. It has Sass, query params and three external routes, is mounted twice, and has its own isolation app (`demo-app/`, `tests/`). |
-| `comments/` | A v2 lazy engine mounted inside `blog`, built with rollup + `@embroider/addon-dev` and the runtime's `expandGlob()` and `sass()` plugins. |
+| `comments/` | A v2 lazy engine mounted inside `blog`, built with rollup + `@embroider/addon-dev` (its `importMetaGlob()`) and the runtime's `sass()` plugin. |
 | `shop/` | A v2 eager engine (routable, no `lazy-engine`), bundled with the host. |
 | `widget/` | A v2 routeless engine, rendered with `{{mount "widget"}}`. |
 | `ui-kit/` | A v2 addon whose component looks up its service by name, as many design-system components do. |
@@ -27,7 +27,7 @@ pnpm --filter host test           # the acceptance suite, no compat
 pnpm --filter host-compat test    # the same suite, compat + v1 ember-engines
 pnpm --filter blog test           # blog in isolation, from source
 pnpm --filter host build && pnpm check:dist
-pnpm test:node                    # expandGlob
+pnpm test:node                    # publicAssets() on the dev server
 pnpm demo:no-registration         # shows mounts failing without host registration
 pnpm --filter host start          # dev server; workspace engines served from src
 ```
@@ -64,9 +64,8 @@ server on Node 24 and 26.
     code or CSS;
   - each engine is its own lazy JS chunk and CSS file.
 - Both engine builds pass the same suites. tsdown + ember-rolldown needs no
-  custom plugins. rollup + addon-dev needs `expandGlob()` and `sass()`.
-  embroider-build/embroider#2871 adds an `import.meta.glob` expander to
-  addon-dev, which would replace `expandGlob()`.
+  custom plugins. rollup + addon-dev needs `addon.importMetaGlob()` (addon-dev
+  8.6, from embroider-build/embroider#2871) and the runtime's `sass()`.
 - Dev (manual, not in CI): `host` resolves workspace engines to `src` through
   a custom `workspace-source` export condition, enabled only for `vite serve`.
   Engine edits are served without a rebuild, and Sass edits hot-swap.
