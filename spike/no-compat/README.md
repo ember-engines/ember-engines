@@ -3,7 +3,7 @@
 What a v2 engine and its runtime need so that an app runs them without
 `@embroider/compat`, and so that a compat app can run the same engines during
 a migration. Tested on ember-source 7.3.1, @embroider/core 4.6.10,
-@embroider/router 4.0,
+@embroider/router 4.0.1,
 @embroider/vite 1.8, Vite 8.3, Babel 8.
 
 A production build of `host` runs at <https://aklkv.github.io/ember-engines/>. It
@@ -55,8 +55,8 @@ server on Node 24 and 26.
   - a nested engine;
   - an eager routable engine, loaded at boot;
   - a routeless engine rendered with `{{mount}}`, with host services.
-- `blog`'s isolation app passes 14/14, from source against a fake host. Four
-  cover `setupEngine` and seven the engine's router service.
+- `blog`'s isolation app passes 16/16, from source against a fake host. Four
+  cover `setupEngine` and nine the engine's router service.
 - `check:dist` asserts the build output:
   - no published engine dist contains `import.meta.glob` (RFC 939) or a
     `.scss` import;
@@ -65,6 +65,8 @@ server on Node 24 and 26.
   - each engine is its own lazy JS chunk and CSS file.
 - Both engine builds pass the same suites. tsdown + ember-rolldown needs no
   custom plugins. rollup + addon-dev needs `expandGlob()` and `sass()`.
+  embroider-build/embroider#2871 adds an `import.meta.glob` expander to
+  addon-dev, which would replace `expandGlob()`.
 - Dev (manual, not in CI): `host` resolves workspace engines to `src` through
   a custom `workspace-source` export condition, enabled only for `vite serve`.
   Engine edits are served without a rebuild, and Sass edits hot-swap.
@@ -124,11 +126,13 @@ engine, because the registry remembers a miss.
    strict-resolver app doesn't import. `runtime/vite.mjs` generates the same
    from package metadata, with keys `./engines/<name>` and
    `./route-maps/<name>`. `pnpm demo:no-registration` shows the failure
-   without it.
+   without it. Filed as embroider-build/embroider#2863, which waits on
+   Embroider's config file support.
 2. **Use `@embroider/router` 4.0 or later.** 3.x only enables lazy loading
    when the macros global config has `@embroider/core: { active: true }`, which
    only compat sets. embroider-build/embroider#2848 removed that gate, and 4.0.0
-   is the first release without it.
+   is the first release without it. 4.0.1 also recovers when a bundle fails to
+   load (embroider-build/embroider#2870).
 3. **Register nested routable engines on the host.** Ember's router builds
    every routable engine instance from the root owner. The plugin finds them
    through the engines' dependencies.
@@ -141,7 +145,8 @@ engine, because the registry remembers a miss.
    `publicAssets()` in `runtime/vite.mjs` serves and emits them from package
    metadata. In dev it answers the requests itself rather than through Vite's
    file serving, which would transform scripts and apply `server.fs.allow`.
-   This affects any v2 addon with `public-assets`, not only engines.
+   This affects any v2 addon with `public-assets`, not only engines. Also in
+   embroider-build/embroider#2863.
 
 ## Engine types
 
@@ -157,7 +162,8 @@ engine, because the registry remembers a miss.
   template factory, so a routeless engine's application template has to be one
   (`precompileTemplate()`, see `widget/src/templates/application.js`). A
   `.gjs` `<template>` works for route templates, which may be components,
-  but not here.
+  but not here. emberjs/ember.js#21807 lets it be a component too. It's merged
+  on main but not released yet.
 - Laziness is static. v1 apps often turned lazy loading off in development
   (`lazyLoading.enabled = EMBER_ENV !== 'development'` in the engine's
   `index.js`). `lazy-engine` is package metadata, so an engine is lazy, or
