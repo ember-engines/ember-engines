@@ -122,7 +122,9 @@ const CONTENT_TYPES = {
 // Serves and emits v2 addons' `public-assets` (engines' images, mostly) at the
 // URLs they declare. Under compat, @embroider/vite's `assets()` did this, but it
 // reads compat's resolver config. As there, a file in the app's own public
-// folder wins.
+// folder wins. Two packages declaring the same URL for different files is an
+// error rather than one of them silently winning; two copies of the same file
+// (an addon installed twice) are fine.
 export function publicAssets({ root = process.cwd() } = {}) {
   let assets = new Map();
 
@@ -131,6 +133,7 @@ export function publicAssets({ root = process.cwd() } = {}) {
 
     configResolved({ publicDir }) {
       assets = new Map();
+      let owners = new Map();
       for (let { pkg, dir } of discoverAddons(root)) {
         let meta = pkg['ember-addon'] ?? {};
         if (meta.version !== 2) continue;
@@ -138,7 +141,15 @@ export function publicAssets({ root = process.cwd() } = {}) {
         for (let [file, url] of Object.entries(meta['public-assets'] ?? {})) {
           let path = posix.resolve('/', url);
           if (publicDir && existsSync(join(publicDir, path))) continue;
-          assets.set(path, join(dir, file));
+          let source = join(dir, file);
+          let owner = `${pkg.name}@${pkg.version} (${dir})`;
+          let existing = owners.get(path);
+          if (existing) {
+            if (readFileSync(existing.source).equals(readFileSync(source))) continue;
+            throw new Error(`${existing.owner} and ${owner} both declare the public asset ${path}, with different files.`);
+          }
+          owners.set(path, { owner, source });
+          assets.set(path, source);
         }
       }
     },

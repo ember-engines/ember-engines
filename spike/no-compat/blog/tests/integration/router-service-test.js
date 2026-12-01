@@ -82,20 +82,46 @@ module('Integration | engine router service', function (hooks) {
     assert.throws(() => router.urlFor('post'), /A routeless engine has no routes of its own/);
   });
 
-  test('route events take every Evented form on the host', function (assert) {
+  test("the host's route events reach the engine's listeners in Evented's forms", function (assert) {
     let target = {
       calls: 0,
       handle() {
         this.calls++;
       },
     };
+    let calls = [];
+    let fn = function (transition) {
+      calls.push([this, transition]);
+    };
 
     this.router.on('routeDidChange', target, 'handle');
-    this.host.trigger('routeDidChange');
-    this.router.off('routeDidChange', target, 'handle');
-    this.host.trigger('routeDidChange');
+    this.router.on('routeDidChange', fn);
+    this.router.on('routeDidChange', fn);
+    assert.true(this.router.has('routeDidChange'));
 
+    this.host.trigger('routeDidChange', 'a transition');
+    assert.strictEqual(target.calls, 1, 'a target and a method name');
+    assert.deepEqual(calls, [[this.router, 'a transition']], 'a function, added twice, called once with the service as `this`');
+
+    this.router.off('routeDidChange', target, 'handle');
+    this.router.off('routeDidChange', fn);
+    assert.false(this.router.has('routeDidChange'));
+
+    this.host.trigger('routeDidChange', 'another');
     assert.strictEqual(target.calls, 1);
+    assert.strictEqual(calls.length, 1);
+  });
+
+  test('a one-off listener runs once, and a listener needs something to call', function (assert) {
+    let calls = 0;
+    this.router.one('routeWillChange', () => calls++);
+
+    this.host.trigger('routeWillChange');
+    this.host.trigger('routeWillChange');
+
+    assert.strictEqual(calls, 1);
+    assert.false(this.router.has('routeWillChange'));
+    assert.throws(() => this.router.on('routeDidChange'), /needs a function or a method name/);
   });
 });
 

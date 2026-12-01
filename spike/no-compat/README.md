@@ -27,7 +27,7 @@ pnpm --filter host test           # the acceptance suite, no compat
 pnpm --filter host-compat test    # the same suite, compat + v1 ember-engines
 pnpm --filter blog test           # blog in isolation, from source
 pnpm --filter host build && pnpm check:dist
-pnpm test:node                    # publicAssets() on the dev server
+pnpm test:node                    # publicAssets(): dev server and clashing URLs
 pnpm demo:no-registration         # shows mounts failing without host registration
 pnpm --filter host start          # dev server; workspace engines served from src
 ```
@@ -37,8 +37,9 @@ server on Node 24 and 26.
 
 ## What it shows
 
-- `host` and `host-compat` run the same 19 acceptance tests. The compat copy is
-  generated from `host/tests`, so the two can't drift. The tests cover:
+- `host` and `host-compat` run the same 19 acceptance tests and 5 runtime
+  tests. The compat copies are generated from `host/tests`, so the two can't
+  drift. The tests cover:
   - JS and CSS loading lazily;
   - a host `LinkTo` into an inner engine route before load;
   - host services through `dependencies.services`;
@@ -54,15 +55,19 @@ server on Node 24 and 26.
   - multi-mount;
   - a nested engine;
   - an eager routable engine, loaded at boot;
-  - a routeless engine rendered with `{{mount}}`, with host services.
-- `blog`'s isolation app passes 16/16, from source against a fake host. Four
-  cover `setupEngine` and nine the engine's router service.
+  - a routeless engine rendered with `{{mount}}`, with host services;
+  - contract failures (a missing service or external route), which leave
+    nothing registered and are final;
+  - an engine's route listeners going away with the engine.
+- `blog`'s isolation app passes 17/17, from source against a fake host. Four
+  cover `setupEngine` and ten the engine's router service.
 - `check:dist` asserts the build output:
   - no published engine dist contains `import.meta.glob` (RFC 939) or a
     `.scss` import;
   - nothing loaded at boot (`index.html` and its static imports) holds engine
     code or CSS;
-  - each engine is its own lazy JS chunk and CSS file.
+  - each engine is its own lazy JS chunk and CSS file;
+  - the engine contract's errors are still there in production.
 - Both engine builds pass the same suites. tsdown + ember-rolldown needs no
   custom plugins. rollup + addon-dev needs `addon.importMetaGlob()` (addon-dev
   8.6, from embroider-build/embroider#2871) and the runtime's `sass()`.
@@ -84,15 +89,20 @@ server on Node 24 and 26.
   `buildInstance`.
 - One private call remains: `ensureInitializers()`, which the stock
   `buildInstance` makes too.
+- A missing service or external route throws, in production too. v1 asserted,
+  so a production build failed later and further from the cause. Everything is
+  checked before anything is registered, and a failed boot is final, as
+  Ember's own boot promise is.
 - It registers the engine's `service:router` when the instance boots, unless
   the engine ships its own or takes the host's through
   `dependencies.services`. That's ember-engines-router-service's API folded
   in (`transitionTo`, `*External` methods, `currentRouteName`,
-  `externalRouter`, route events), at about 140 lines instead of 256: a native
+  `externalRouter`, route events), at about 200 lines instead of 256: a native
   service that delegates to the host's router, with no `Engine.reopen`, no
   mixins and no private contract between two packages. Route event listeners
-  live on the host's router. `rootApplication` and `getExternalRouteName()`
-  are gone.
+  live on the engine's router service, which passes the host's events on, so
+  they go when the engine is destroyed, and `has()` reports the engine's own.
+  `rootApplication` and `getExternalRouteName()` are gone.
 
 `<LinkToExternal>` covers `@route`, `@model`, `@models`, `@query`, `@replace`,
 `@current-when` (external route names, as in v1), models that haven't loaded,
@@ -144,6 +154,8 @@ engine, because the registry remembers a miss.
    `publicAssets()` in `runtime/vite.mjs` serves and emits them from package
    metadata. In dev it answers the requests itself rather than through Vite's
    file serving, which would transform scripts and apply `server.fs.allow`.
+   Two packages declaring the same URL for different files is a build error;
+   a file in the app's own `public/` still wins.
    This affects any v2 addon with `public-assets`, not only engines. Also in
    embroider-build/embroider#2863.
 

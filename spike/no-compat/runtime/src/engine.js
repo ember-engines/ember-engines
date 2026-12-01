@@ -1,6 +1,5 @@
 import Engine, { getEngineParent } from '@ember/engine';
 import EngineInstance from '@ember/engine/instance';
-import { assert } from '@ember/debug';
 import EngineRouterService from './services/router.js';
 
 // The engine side of the host/engine contract, without patching Ember.
@@ -30,43 +29,73 @@ function serviceMap(entries = []) {
   return map;
 }
 
+// The contract's checks throw rather than assert: production builds strip
+// asserts, and an engine missing a dependency would then fail later, far from
+// the cause.
 class ContractEngineInstance extends EngineInstance {
   _externalRoutes = Object.create(null);
   #wired = false;
+  #failure;
 
   boot(options) {
+    // A failed boot is final, as Ember's own boot promise is.
+    if (this.#failure) throw this.#failure;
     if (!this.#wired) {
+      try {
+        this.#wire();
+      } catch (error) {
+        this.#failure = error;
+        throw error;
+      }
       this.#wired = true;
-      this.#wire();
     }
     return super.boot(options);
   }
 
+  // Checks everything before registering anything, so a failed boot leaves
+  // nothing half-wired.
   #wire() {
     let name = this.base.engineName;
-    assert('An engine that extends ember-engines-runtime/engine must set `engineName`.', name);
+    if (!name) {
+      throw new Error('An engine that extends ember-engines-runtime/engine must set `engineName`.');
+    }
 
     let parent = getEngineParent(this);
     let provided = parent.base.engines?.[name]?.dependencies ?? {};
     let required = this.base.dependencies ?? {};
-    let services = serviceMap(provided.services);
+    let hostNames = serviceMap(provided.services);
+    let services = [];
 
     for (let local of required.services ?? []) {
-      let host = services[local];
-      assert(`Engine '${name}' requires service '${local}', but its parent's \`engines.${name}.dependencies.services\` doesn't provide it.`, host);
+      let host = hostNames[local];
+      if (!host) {
+        throw new Error(`Engine '${name}' requires service '${local}', but its parent's \`engines.${name}.dependencies.services\` doesn't provide it.`);
+      }
       let service = parent.lookup(`service:${host}`);
-      assert(`Engine '${name}': the parent has no service '${host}'.`, service);
-      this.register(`service:${local}`, service, { instantiate: false });
+      if (!service) {
+        throw new Error(`Engine '${name}': the parent has no service '${host}'.`);
+      }
+      services.push([local, service]);
     }
 
     // A list of names; a map's keys are accepted too.
     let requiredRoutes = Array.isArray(required.externalRoutes)
       ? required.externalRoutes
       : Object.keys(required.externalRoutes ?? {});
+    let routes = [];
 
     for (let local of requiredRoutes) {
       let route = provided.externalRoutes?.[local];
-      assert(`Engine '${name}' requires external route '${local}', but its parent's \`engines.${name}.dependencies.externalRoutes\` doesn't map it.`, route);
+      if (!route) {
+        throw new Error(`Engine '${name}' requires external route '${local}', but its parent's \`engines.${name}.dependencies.externalRoutes\` doesn't map it.`);
+      }
+      routes.push([local, route]);
+    }
+
+    for (let [local, service] of services) {
+      this.register(`service:${local}`, service, { instantiate: false });
+    }
+    for (let [local, route] of routes) {
       this._externalRoutes[local] = route;
     }
 
@@ -80,7 +109,9 @@ class ContractEngineInstance extends EngineInstance {
   // The name ember-engines uses, which v1 code may call.
   _getExternalRoute(local) {
     let route = this._externalRoutes[local];
-    assert(`The external route ${local} does not exist`, route);
+    if (!route) {
+      throw new Error(`The external route ${local} does not exist`);
+    }
     return route;
   }
 }

@@ -2,7 +2,8 @@
 // - published engine dist has no import.meta.glob (RFC 939) and imports .css, not .scss;
 // - in the host's production build nothing loaded at boot holds a lazy engine's
 //   code or CSS, each lazy engine is its own JS chunk and CSS file, and eager
-//   engines load at boot.
+//   engines load at boot;
+// - the engine contract's errors are still there in production.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -61,6 +62,10 @@ for (let [engine, text] of [['shop', 'Shop engine (eager)'], ['widget', 'Widget 
   check(!code.includes('import.meta.glob'), `${engine}/dist has no import.meta.glob`);
   check(holding(bootFiles, text).length === 1 && holding(lazy, text).length === 0, `the eager ${engine} engine loads at boot, not in a lazy chunk`);
 }
+
+// Production builds strip asserts, so the engine contract's checks have to be
+// real errors to fail there at all.
+check(holding(bootFiles, "doesn't provide it").length === 1, 'engine contract errors survive the production build');
 
 if (failures.length) {
   for (let f of failures) console.error(`FAIL ${f}`);

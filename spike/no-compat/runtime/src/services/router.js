@@ -2,6 +2,7 @@ import Service from '@ember/service';
 import { getOwner } from '@ember/owner';
 import { dependentKeyCompat } from '@ember/object/compat';
 import { assert } from '@ember/debug';
+import { isDestroying } from '@ember/destroyable';
 import { rootOwner } from '../-private/root-owner.js';
 
 // As with Ember's RouterService, an empty string or one starting with `/` is a
@@ -10,14 +11,44 @@ function isURL(name) {
   return name === '' || name[0] === '/';
 }
 
+// Evented's `(name, method)` and `(name, target, method)`, where a method can
+// be a function or the name of one on the target.
+function listener(target, method) {
+  return method === undefined ? { target: null, method: target } : { target, method };
+}
+
 // An engine's `service:router`: the host's router service, with route names
 // inside the engine and `*External` methods for its `externalRoutes`. The
 // engine base class registers it on each instance, so nothing is reopened.
-// Route events are the host's, so listeners belong to the host's router and
-// should be removed like any RouterService listener.
+//
+// Route events are the host's. The engine's listeners live on this service and
+// it passes the host's events on, so they go when the engine is destroyed,
+// while the host's router lives on. It keeps them itself: Evented and
+// `@ember/object/events` are deprecated (RFC 1111), and RouterService builds
+// its event methods on Ember internals.
 export default class EngineRouterService extends Service {
   #engine = getOwner(this);
   #host = rootOwner(this.#engine).lookup('service:router');
+  #listeners = new Map();
+  #routeWillChange = (transition) => this.#send('routeWillChange', transition);
+  #routeDidChange = (transition) => this.#send('routeDidChange', transition);
+
+  constructor(owner) {
+    super(owner);
+    this.#host.on('routeWillChange', this.#routeWillChange);
+    this.#host.on('routeDidChange', this.#routeDidChange);
+  }
+
+  willDestroy() {
+    super.willDestroy();
+    // An event the host is already dispatching can still reach #send.
+    this.#listeners.clear();
+    // When the whole app is torn down, the host's router goes too.
+    if (!isDestroying(this.#host)) {
+      this.#host.off('routeWillChange', this.#routeWillChange);
+      this.#host.off('routeDidChange', this.#routeDidChange);
+    }
+  }
 
   #routeName(name) {
     let { mountPoint } = this.#engine;
@@ -119,23 +150,50 @@ export default class EngineRouterService extends Service {
     return this.#host.refresh(this.#externalRouteName(name), ...args);
   }
 
-  // Evented's forms, including `(name, target, method)`.
-  on(...args) {
-    this.#host.on(...args);
+  on(name, target, method) {
+    this.#add(name, listener(target, method), false);
     return this;
   }
 
-  one(...args) {
-    this.#host.one(...args);
+  one(name, target, method) {
+    this.#add(name, listener(target, method), true);
     return this;
   }
 
-  off(...args) {
-    this.#host.off(...args);
+  off(name, target, method) {
+    this.#remove(name, listener(target, method));
     return this;
   }
 
   has(name) {
-    return this.#host.has(name);
+    return (this.#listeners.get(name)?.length ?? 0) > 0;
+  }
+
+  // As in Ember, adding a listener again replaces it.
+  #add(name, { target, method }, once) {
+    assert(
+      `A listener for '${name}' needs a function or a method name.`,
+      typeof method === 'function' || typeof method === 'string',
+    );
+    this.#remove(name, { target, method });
+    this.#listeners.get(name).push({ target, method, once });
+  }
+
+  #remove(name, { target, method }) {
+    let remaining = (this.#listeners.get(name) ?? []).filter(
+      (l) => l.target !== target || l.method !== method,
+    );
+    this.#listeners.set(name, remaining);
+  }
+
+  // The callback's `this` is its target, or this service, which is also where
+  // a method name without a target is looked up.
+  #send(name, ...args) {
+    for (let l of this.#listeners.get(name) ?? []) {
+      if (l.once) this.#remove(name, l);
+      let target = l.target ?? this;
+      let fn = typeof l.method === 'string' ? target[l.method] : l.method;
+      fn.apply(target, args);
+    }
   }
 }
