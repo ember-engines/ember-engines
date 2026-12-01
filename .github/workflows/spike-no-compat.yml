@@ -37,7 +37,7 @@ jobs:
           cache-dependency-path: spike/no-compat/pnpm-lock.yaml
       - name: Install
         run: pnpm install --frozen-lockfile
-      - name: Node tests (expandGlob)
+      - name: Node tests (public assets on the dev server)
         run: pnpm test:node
       - name: Build runtime, ui-kit and engines
         run: pnpm build:addons

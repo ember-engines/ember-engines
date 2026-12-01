@@ -14,8 +14,8 @@
 // graph. That includes engines that only another engine depends on, because
 // Ember's router builds every routable engine instance from the root owner.
 
-import { createReadStream, existsSync, readFileSync, realpathSync } from 'node:fs';
-import { dirname, extname, join, posix } from 'node:path';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 
 const VIRTUAL_ID = 'virtual:ember-engines';
 const RESOLVED_ID = `\0${VIRTUAL_ID}`;
@@ -92,99 +92,6 @@ export function discoverEngines(root) {
   }
 
   return [...engines.values()].sort((a, b) => a.name.localeCompare(b.name));
-}
-
-// What addons usually ship as public assets.
-const CONTENT_TYPES = {
-  '.avif': 'image/avif',
-  '.css': 'text/css',
-  '.gif': 'image/gif',
-  '.ico': 'image/x-icon',
-  '.jpeg': 'image/jpeg',
-  '.jpg': 'image/jpeg',
-  '.js': 'text/javascript',
-  '.json': 'application/json',
-  '.mjs': 'text/javascript',
-  '.mp4': 'video/mp4',
-  '.otf': 'font/otf',
-  '.pdf': 'application/pdf',
-  '.png': 'image/png',
-  '.svg': 'image/svg+xml',
-  '.ttf': 'font/ttf',
-  '.txt': 'text/plain',
-  '.wasm': 'application/wasm',
-  '.webm': 'video/webm',
-  '.webp': 'image/webp',
-  '.woff': 'font/woff',
-  '.woff2': 'font/woff2',
-};
-
-// Serves and emits v2 addons' `public-assets` (engines' images, mostly) at the
-// URLs they declare. Under compat, @embroider/vite's `assets()` did this, but it
-// reads compat's resolver config. As there, a file in the app's own public
-// folder wins. Two packages declaring the same URL for different files is an
-// error rather than one of them silently winning; two copies of the same file
-// (an addon installed twice) are fine.
-export function publicAssets({ root = process.cwd() } = {}) {
-  let assets = new Map();
-
-  return {
-    name: 'ember-addon-public-assets',
-
-    configResolved({ publicDir }) {
-      assets = new Map();
-      let owners = new Map();
-      for (let { pkg, dir } of discoverAddons(root)) {
-        let meta = pkg['ember-addon'] ?? {};
-        if (meta.version !== 2) continue;
-
-        for (let [file, url] of Object.entries(meta['public-assets'] ?? {})) {
-          let path = posix.resolve('/', url);
-          if (publicDir && existsSync(join(publicDir, path))) continue;
-          let source = join(dir, file);
-          let owner = `${pkg.name}@${pkg.version} (${dir})`;
-          let existing = owners.get(path);
-          if (existing) {
-            if (readFileSync(existing.source).equals(readFileSync(source))) continue;
-            throw new Error(`${existing.owner} and ${owner} both declare the public asset ${path}, with different files.`);
-          }
-          owners.set(path, { owner, source });
-          assets.set(path, source);
-        }
-      }
-    },
-
-    // Answers the request itself: Vite's own file serving would transform
-    // scripts and apply `server.fs.allow`, unlike the build's copy.
-    configureServer(server) {
-      let base = server.config.base;
-      server.middlewares.use((req, res, next) => {
-        let path;
-        try {
-          path = decodeURIComponent(req.url?.split('?')[0] ?? '');
-        } catch {
-          return next();
-        }
-        if (!path.startsWith(base)) return next();
-
-        let file = assets.get(`/${path.slice(base.length)}`);
-        if (!file) return next();
-
-        res.setHeader('Content-Type', CONTENT_TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream');
-        createReadStream(file).on('error', next).pipe(res);
-      });
-    },
-
-    generateBundle() {
-      for (let [path, file] of assets) {
-        this.emitFile({
-          type: 'asset',
-          fileName: path.slice(1),
-          source: readFileSync(file),
-        });
-      }
-    },
-  };
 }
 
 export function engines({ root = process.cwd(), disabled = false } = {}) {

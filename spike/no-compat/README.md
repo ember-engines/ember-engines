@@ -11,7 +11,7 @@ lists each engine chunk as it loads.
 
 | Package | What it is |
 | --- | --- |
-| `runtime/` | The runtime pieces of v1 ember-engines, reworked for v2:<br>• `./engine` is an `Engine` base class that applies the host/engine contract (see below) without patching Ember;<br>• `buildRoutes`;<br>• a Glimmer `<LinkToExternal>`;<br>• `./services/router`, the engine's router service;<br>• `./vite`, with the host plugins `engines()` (registration) and `publicAssets()`;<br>• `./test-support`, with `setupEngine` and `loadEngine`. |
+| `runtime/` | The runtime pieces of v1 ember-engines, reworked for v2:<br>• `./engine` is an `Engine` base class that applies the host/engine contract (see below) without patching Ember;<br>• `buildRoutes`;<br>• a Glimmer `<LinkToExternal>`;<br>• `./services/router`, the engine's router service;<br>• `./vite`, with the host plugin `engines()` (registration);<br>• `./test-support`, with `setupEngine` and `loadEngine`. |
 | `blog/` | A v2 lazy engine built with tsdown + `@nullvoxpopuli/ember-rolldown`. It has Sass, query params and three external routes, is mounted twice, and has its own isolation app (`demo-app/`, `tests/`). |
 | `comments/` | A v2 lazy engine mounted inside `blog`, built with rollup + `@embroider/addon-dev` (its `importMetaGlob()`), with plain CSS. |
 | `shop/` | A v2 eager engine (routable, no `lazy-engine`), bundled with the host. |
@@ -27,7 +27,7 @@ pnpm --filter host test           # the acceptance suite, no compat
 pnpm --filter host-compat test    # the same suite, compat + v1 ember-engines
 pnpm --filter blog test           # blog in isolation, from source
 pnpm --filter host build && pnpm check:dist
-pnpm test:node                    # publicAssets(): dev server and clashing URLs
+pnpm test:node                    # the host's dev server serves public-assets
 pnpm demo:no-registration         # shows mounts failing without host registration
 pnpm --filter host start          # dev server; workspace engines served from src
 ```
@@ -149,16 +149,10 @@ engine, because the registry remembers a miss.
 4. **List addon services resolved by name** in the app's and each engine's
    `modules`. Nothing merges `app-js` any more. A missing entry fails silently
    (empty render).
-5. **Serve engines' `public-assets`.** Compat serves and copies them through
-   `@embroider/vite`'s `assets()`, which reads compat's resolver config.
-   Without it, an engine's images get the app's `index.html`.
-   `publicAssets()` in `runtime/vite.mjs` serves and emits them from package
-   metadata. In dev it answers the requests itself rather than through Vite's
-   file serving, which would transform scripts and apply `server.fs.allow`.
-   Two packages declaring the same URL for different files is a build error;
-   a file in the app's own `public/` still wins.
-   This affects any v2 addon with `public-assets`, not only engines. Also in
-   embroider-build/embroider#2863.
+5. **Add `assets()` from `@embroider/vite`.** It serves and copies v2 addons'
+   `public-assets`, such as an engine's images. `classicEmberSupport()`
+   includes it, so a compat app has it already; a no-compat app adds it to its
+   Vite plugins. Without it, an engine's images get the app's `index.html`.
 
 ## Engine types
 
