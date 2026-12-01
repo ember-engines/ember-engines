@@ -1,6 +1,5 @@
 import { babel } from '@rollup/plugin-babel';
 import { Addon } from '@embroider/addon-dev/rollup';
-import { sass } from 'ember-engines-runtime/rollup';
 import { fileURLToPath } from 'node:url';
 
 const addon = new Addon({ srcDir: 'src', destDir: 'dist' });
@@ -20,8 +19,7 @@ export default {
       configFile: fileURLToPath(new URL('./babel.publish.config.cjs', import.meta.url)),
     }),
     addon.gjs(),
-    sass(),
-    addon.keepAssets(['**/*.css', '**/*.scss']),
+    addon.keepAssets(['**/*.css']),
     addon.clean(),
   ],
 };

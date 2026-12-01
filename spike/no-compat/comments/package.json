@@ -59,7 +59,6 @@
     "@rollup/plugin-babel": "^7.1.0",
     "babel-plugin-ember-template-compilation": "^4.0.1",
     "ember-source": "~7.3.0",
-    "rollup": "^4.63.3",
-    "sass-embedded": "^1.104.1"
+    "rollup": "^4.63.3"
   }
 }

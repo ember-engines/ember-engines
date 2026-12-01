@@ -11,9 +11,9 @@ lists each engine chunk as it loads.
 
 | Package | What it is |
 | --- | --- |
-| `runtime/` | The runtime pieces of v1 ember-engines, reworked for v2:<br>• `./engine` is an `Engine` base class that applies the host/engine contract (see below) without patching Ember;<br>• `buildRoutes`;<br>• a Glimmer `<LinkToExternal>`;<br>• `./services/router`, the engine's router service;<br>• `./vite`, with the host plugins `engines()` (registration) and `publicAssets()`;<br>• `./test-support`, with `setupEngine` and `loadEngine`;<br>• `./rollup`, with `sass()`. |
+| `runtime/` | The runtime pieces of v1 ember-engines, reworked for v2:<br>• `./engine` is an `Engine` base class that applies the host/engine contract (see below) without patching Ember;<br>• `buildRoutes`;<br>• a Glimmer `<LinkToExternal>`;<br>• `./services/router`, the engine's router service;<br>• `./vite`, with the host plugins `engines()` (registration) and `publicAssets()`;<br>• `./test-support`, with `setupEngine` and `loadEngine`. |
 | `blog/` | A v2 lazy engine built with tsdown + `@nullvoxpopuli/ember-rolldown`. It has Sass, query params and three external routes, is mounted twice, and has its own isolation app (`demo-app/`, `tests/`). |
-| `comments/` | A v2 lazy engine mounted inside `blog`, built with rollup + `@embroider/addon-dev` (its `importMetaGlob()`) and the runtime's `sass()` plugin. |
+| `comments/` | A v2 lazy engine mounted inside `blog`, built with rollup + `@embroider/addon-dev` (its `importMetaGlob()`), with plain CSS. |
 | `shop/` | A v2 eager engine (routable, no `lazy-engine`), bundled with the host. |
 | `widget/` | A v2 routeless engine, rendered with `{{mount "widget"}}`. |
 | `ui-kit/` | A v2 addon whose component looks up its service by name, as many design-system components do. |
@@ -69,8 +69,9 @@ server on Node 24 and 26.
   - each engine is its own lazy JS chunk and CSS file;
   - the engine contract's errors are still there in production.
 - Both engine builds pass the same suites. tsdown + ember-rolldown needs no
-  custom plugins. rollup + addon-dev needs `addon.importMetaGlob()` (addon-dev
-  8.6, from embroider-build/embroider#2871) and the runtime's `sass()`.
+  custom plugins, Sass included. rollup + addon-dev needs `addon.importMetaGlob()`
+  (addon-dev 8.6, from embroider-build/embroider#2871); its CSS is plain, as
+  addon-dev doesn't compile Sass.
 - Dev (manual, not in CI): `host` resolves workspace engines to `src` through
   a custom `workspace-source` export condition, enabled only for `vite serve`.
   Engine edits are served without a rebuild, and Sass edits hot-swap.
@@ -189,7 +190,8 @@ engine, because the registry remembers a miss.
   imports `routes.js`).
 - `engine.js` extends `ember-engines-runtime/engine`, sets `engineName`, and
   declares `modules = import.meta.glob(...)`, expanded at build time.
-- Styles imported from `engine.js` (Sass is fine), compiled at build time.
+- Styles imported from `engine.js`, compiled at build time. Sass works when
+  the build compiles it, as tsdown does.
 - Optionally, a `workspace-source` condition for monorepo dev. Don't use the
   standard `development` condition: every consumer's dev server would then
   compile the engine's source.
