@@ -15,8 +15,8 @@ import EngineRouterService from './services/router.js';
 // A service entry can rename: `{ localName: 'hostName' }`. An engine that
 // needs nothing leaves out `dependencies`, and its parent needs no entry.
 //
-// One private call remains: `ensureInitializers()`, which the stock
-// `buildInstance` makes before creating the instance.
+// `buildInstance` calls `ensureInitializers()` first, as the stock one does,
+// so an engine's initializers still run. It goes away with initializers.
 
 function serviceMap(entries = []) {
   let map = Object.create(null);

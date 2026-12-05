@@ -95,8 +95,8 @@ server on Node 24 and 26.
   host: legacy WarpDrive resolves `Model` classes through the store's owner,
   so models defined in an engine aren't found. We plan to deprecate relying on
   that; with schemas, an engine registers its own on the shared store.
-- One private call remains: `ensureInitializers()`, which the stock
-  `buildInstance` makes too.
+- Its `buildInstance` calls `ensureInitializers()` first, as Ember's does, so
+  an engine's initializers still run. The call goes away with initializers.
 - A missing service or external route throws, in production too. v1 asserted,
   so a production build failed later and further from the cause. Everything is
   checked before anything is registered, and a failed boot is final, as
