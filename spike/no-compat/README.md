@@ -3,7 +3,7 @@
 What a v2 engine and its runtime need so that an app runs them without
 `@embroider/compat`, and so that a compat app can run the same engines during
 a migration. Tested on ember-source 7.5.0-beta.4, @embroider/core 4.6.10,
-@embroider/router 4.0.1,
+@embroider/router 4.0.1 (patched, see below),
 @embroider/vite 1.8, Vite 8.3, Babel 8.
 
 A production build of `host` runs at <https://aklkv.github.io/ember-engines/>. It
@@ -128,23 +128,26 @@ needs params gives no URL, as Ember's routing service does for `<LinkTo>`. It do
 'name')` boots the engine before each test and sets `this.engine`: look its
 routes, controllers and services up there, and render its components with
 `render(template, { owner: this.engine })`. `loadEngine('name')` does the same
-for one engine, loading a lazy engine's bundle the way `@embroider/router` does.
+for one engine, loading a lazy engine first the way `@embroider/router` does.
 
 What changes from v1: no `service:asset-loader` and no AMD `require`. A lazy
-engine's bundle comes from `_embroiderEngineBundles_`, and its modules go to
-the resolver's `addModules`. That happens before any registry lookup for the
-engine, because the registry remembers a miss.
+engine is a loader in the app's `modules` until it's loaded: `loadEngine` asks
+the resolver for it, calls it, and passes the module to the resolver's
+`addModules`. That happens before any registry lookup for the engine, because
+the registry would cache the loader as the engine.
 
 ## What a no-compat app has to do today
 
-1. **Register lazy engines and route maps.** `@embroider/core` emits
+1. **Register engines and route maps.** `@embroider/core` emits
    `window._embroiderEngineBundles_` (and `_embroiderRouteBundles_` for
    `splitAtRoutes`) only inside `@embroider/virtual/compat-modules`, which a
-   strict-resolver app doesn't import. `runtime/vite.mjs` generates the same
-   from package metadata, with keys `./engines/<name>` and
-   `./route-maps/<name>`. When the app's own package is an engine (an
-   engine's demo app and tests), the plugin registers it from `src/`, eagerly,
-   so a demo app spreads the same `modules` as any host.
+   strict-resolver app doesn't import. `runtime/vite.mjs` generates `modules`
+   entries from package metadata instead, with keys `./engines/<name>` and
+   `./route-maps/<name>`. A lazy engine's entry is a loader,
+   `() => import('blog/engine')`, so there's no global. When the app's own
+   package is an engine (an engine's demo app and tests), the plugin registers
+   it from `src/`, eagerly, so a demo app spreads the same `modules` as any
+   host.
    `pnpm demo:no-registration` shows the failure without it. Filed as
    embroider-build/embroider#2863, which waits on Embroider's config file
    support.
@@ -152,7 +155,12 @@ engine, because the registry remembers a miss.
    when the macros global config has `@embroider/core: { active: true }`, which
    only compat sets. embroider-build/embroider#2848 removed that gate, and 4.0.0
    is the first release without it. 4.0.1 also recovers when a bundle fails to
-   load (embroider-build/embroider#2870).
+   load (embroider-build/embroider#2870). To load engines registered as
+   loaders, `patches/` adds a fallback to its `lazyEngine()`: when the global
+   has no bundle for an engine, it asks the resolver for `engine:<name>`, and a
+   function without a prototype (an Engine class always has one) is a loader
+   it calls on the engine's first visit. Calling that loader early is all a
+   prefetch needs. Compat apps keep using the global.
 3. **Register nested routable engines on the host.** Ember's router builds
    every routable engine instance from the root owner. The plugin finds them
    through the engines' dependencies.

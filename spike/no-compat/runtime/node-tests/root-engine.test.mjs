@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -48,7 +48,7 @@ test("a routable engine's own demo app registers it from source, eagerly", async
   );
   assert.match(source, /"\.\/route-maps\/my-engine": routes0/);
   assert.match(source, /"\.\/engines\/my-engine": engine0/);
-  assert.match(source, /export const bundles = \[\s*\];/);
+  assert.doesNotMatch(source, /import\(/);
 });
 
 test('a routeless engine registers no route map', async (t) => {
@@ -70,4 +70,26 @@ test('an app is not an engine', (t) => {
   t.after(() => rmSync(root, { recursive: true }));
 
   assert.deepEqual(discoverEngines(root), []);
+});
+
+test('a lazy engine is a loader until its first visit, with its route map eager', async (t) => {
+  let root = engineRoot({ name: 'my-app', dependencies: { 'my-blog': '*' } });
+  t.after(() => rmSync(root, { recursive: true }));
+  let blog = join(root, 'node_modules', 'my-blog');
+  mkdirSync(blog, { recursive: true });
+  writeFileSync(
+    join(blog, 'package.json'),
+    JSON.stringify({
+      name: 'my-blog',
+      keywords: ['ember-addon', 'ember-engine'],
+      exports: { './engine': './dist/engine.js', './routes': './dist/routes.js' },
+      'ember-addon': { version: 2, 'lazy-engine': true },
+    }),
+  );
+
+  let { source } = await virtualModule(root);
+  assert.match(source, /^import routes0 from /m);
+  assert.doesNotMatch(source, /import \* as engine0/);
+  let entry = JSON.stringify(join(root, 'my-blog/engine.js'));
+  assert.ok(source.includes(`"./engines/my-blog": () => import(${entry}),`), source);
 });

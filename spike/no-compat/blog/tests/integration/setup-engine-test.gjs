@@ -35,23 +35,18 @@ module('Integration | setupEngine', function (hooks) {
     assert.dom('[data-test-item]').doesNotHaveAttribute('href');
   });
 
-  test('loadEngine builds a lazy engine from its bundle', async function (assert) {
-    // An earlier test may have loaded comments already, so count the bundle's
-    // loads rather than the engine's.
-    let bundle = globalThis._embroiderEngineBundles_.find((b) => b.names.includes('comments'));
-    let { load } = bundle;
+  test('loadEngine loads a lazy engine first', async function (assert) {
+    // The resolver outlives each test, and an earlier test may have loaded
+    // comments already, so register it as a loader again.
     let loads = 0;
-    bundle.load = () => {
-      loads++;
-      return load();
-    };
+    this.owner.lookup('resolver:current').addModules({
+      './engines/comments': () => {
+        loads++;
+        return import('comments/engine');
+      },
+    });
 
-    let comments;
-    try {
-      comments = await loadEngine('comments');
-    } finally {
-      bundle.load = load;
-    }
+    let comments = await loadEngine('comments');
 
     assert.strictEqual(loads, 1);
     assert.strictEqual(comments.mountPoint, 'comments');

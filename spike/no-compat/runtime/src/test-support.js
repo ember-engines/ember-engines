@@ -24,14 +24,14 @@ export function setupEngine(hooks, engineName) {
 /**
  * Builds and boots an instance of the named engine from the test's owner, the
  * way the router does when it mounts the engine: routable, with the engine's
- * name as its mount point. A lazy engine's bundle is loaded first.
+ * name as its mount point. A lazy engine is loaded first.
  */
 export async function loadEngine(engineName) {
   let { owner } = getContext();
 
-  // Before any registry lookup: the registry remembers a miss, so asking for a
-  // lazy engine before its bundle is loaded would hide it for good.
-  await loadBundle(owner, engineName);
+  // Before any registry lookup: the registry would cache a lazy engine's
+  // loader as the engine.
+  await loadLazyEngine(owner, engineName);
 
   let engine = owner.buildChildEngineInstance(engineName, {
     routable: true,
@@ -45,14 +45,13 @@ export async function loadEngine(engineName) {
   return engine;
 }
 
-// What @embroider/router does when a lazy engine's route is first entered.
-// Eager engines have no bundle and are already registered.
-async function loadBundle(owner, engineName) {
-  let bundle = globalThis._embroiderEngineBundles_?.find((b) =>
-    b.names.includes(engineName),
-  );
-  if (!bundle) return;
+// What @embroider/router does when a lazy engine's route is first entered: a
+// lazy engine is registered as a loader, `() => import(...)`, until then. An
+// Engine class always has a prototype; a loader doesn't.
+async function loadLazyEngine(owner, engineName) {
+  let resolver = owner.lookup('resolver:current');
+  let loader = resolver.resolve(`engine:${engineName}`);
+  if (typeof loader !== 'function' || 'prototype' in loader) return;
 
-  let { default: modules } = await bundle.load();
-  owner.lookup('resolver:current').addModules(modules);
+  resolver.addModules({ [`./engines/${engineName}`]: await loader() });
 }

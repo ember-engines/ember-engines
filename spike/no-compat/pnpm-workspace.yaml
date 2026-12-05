@@ -18,3 +18,5 @@ allowBuilds:
   "@parcel/watcher": false
   core-js: false
 
+patchedDependencies:
+  '@embroider/router@4.0.1': patches/@embroider__router@4.0.1.patch

@@ -1,11 +1,8 @@
 import Application from '@ember/application';
 import * as UiIntl from 'ui-kit/services/ui-intl';
-import { bundles, modules as engineModules } from 'virtual:ember-engines';
+import { modules as engineModules } from 'virtual:ember-engines';
 import config from './config/environment.js';
 import Router from './router.js';
-
-// Lazy engines for @embroider/router. With compat, Embroider generated this.
-window._embroiderEngineBundles_ = bundles;
 
 export default class App extends Application {
   modules = {
@@ -15,7 +12,8 @@ export default class App extends Application {
       eager: true,
     }),
     './services/ui-intl': UiIntl,
-    // Route maps for every engine, nested ones included.
+    // Every engine and its route map, nested ones included. Lazy engines are
+    // loaders until their first visit.
     ...engineModules,
   };
 

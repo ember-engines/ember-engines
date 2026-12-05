@@ -4,12 +4,13 @@
 // does this. A strict-resolver app doesn't import that module, so this plugin
 // serves `virtual:ember-engines` instead:
 //
-//   import { bundles, modules } from 'virtual:ember-engines';
-//   window._embroiderEngineBundles_ = bundles;  // lazy engines, for @embroider/router
+//   import { modules } from 'virtual:ember-engines';
 //   class App extends Application { modules = { ...appModules, ...modules }; }
 //
-// `modules` holds every routable engine's route map, plus the Engine class of
-// eager engines (routable or routeless), keyed for Ember's strict resolver.
+// `modules` holds every routable engine's route map and every engine, keyed
+// for Ember's strict resolver: an eager engine (routable or routeless) as its
+// module, a lazy one as a loader, `() => import(...)`, which @embroider/router
+// calls when one of its routes is first entered.
 // Engines are found by keyword (`ember-engine`) anywhere in the app's addon
 // graph. That includes engines that only another engine depends on, because
 // Ember's router builds every routable engine instance from the root owner.
@@ -131,7 +132,6 @@ export function engines({ root = process.cwd(), disabled = false } = {}) {
 
       let imports = [];
       let modules = [];
-      let bundles = [];
 
       for (let [i, engine] of found.entries()) {
         let importer = join(engine.from, 'package.json');
@@ -155,14 +155,12 @@ export function engines({ root = process.cwd(), disabled = false } = {}) {
           modules.push(`  ${JSON.stringify(`./route-maps/${engine.name}`)}: routes${i},`);
         }
 
+        let key = JSON.stringify(`./engines/${engine.name}`);
         if (engine.lazy) {
-          bundles.push(
-            `  {\n    names: ${JSON.stringify([engine.name])},\n` +
-              `    load: () => import(${JSON.stringify(entry.id)}).then((m) => ({ default: { ${JSON.stringify(`./engines/${engine.name}`)}: m } })),\n  },`,
-          );
+          modules.push(`  ${key}: () => import(${JSON.stringify(entry.id)}),`);
         } else {
           imports.push(`import * as engine${i} from ${JSON.stringify(entry.id)};`);
-          modules.push(`  ${JSON.stringify(`./engines/${engine.name}`)}: engine${i},`);
+          modules.push(`  ${key}: engine${i},`);
         }
       }
 
@@ -172,8 +170,6 @@ export function engines({ root = process.cwd(), disabled = false } = {}) {
         `export const engines = ${JSON.stringify(found.map(({ name, lazy }) => ({ name, lazy })))};`,
         '',
         `export const modules = {\n${modules.join('\n')}\n};`,
-        '',
-        `export const bundles = [\n${bundles.join('\n')}\n];`,
         '',
       ].join('\n');
     },

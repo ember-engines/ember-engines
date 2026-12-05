@@ -1,0 +1,54 @@
+diff --git a/dist/index.js b/dist/index.js
+index f7ba6b9c6dd022ab00d12299e43636a28de1aed4..c35585c08c692d165be91669a269925a07e70fae 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -14,6 +14,7 @@ function embroiderBundles() {
+ class EmbroiderRouter extends EmberRouter {
+   seenByRoute = new Set();
+   registeredBundles = new Map();
++  loaderBundles = new WeakMap();
+   lazyRoute(routeName) {
+     let bundles = embroiderBundles();
+     if (bundles._embroiderRouteBundles_) {
+@@ -32,11 +33,37 @@ class EmbroiderRouter extends EmberRouter {
+     // mappings from routeName to the engines "original name" (which we know at build time).
+     let bundles = embroiderBundles();
+     let engine = this._engineInfoByRoute[routeName];
+-    if (engine && bundles._embroiderEngineBundles_) {
+-      let engineName = engine.name;
+-      return bundles._embroiderEngineBundles_.find(bundle => bundle.names.indexOf(engineName) !== -1);
++    if (!engine) {
++      return undefined;
+     }
+-    return undefined;
++    let engineName = engine.name;
++    return bundles._embroiderEngineBundles_?.find(bundle => bundle.names.indexOf(engineName) !== -1) ?? this.engineLoader(engineName);
++  }
++
++  // A lazy engine can also be registered in the app's `modules` as a loader,
++  // `'./engines/blog': () => import('blog/engine')`, until its first visit.
++  // A loader has no prototype, and an Engine class always has one. Ask the
++  // resolver rather than the registry, which would cache the loader as the
++  // engine.
++  engineLoader(engineName) {
++    let resolver = getOwner(this)?.lookup('resolver:current');
++    let loader = resolver?.resolve(`engine:${engineName}`);
++    if (typeof loader !== 'function' || 'prototype' in loader) {
++      return undefined;
++    }
++    let bundle = this.loaderBundles.get(loader);
++    if (!bundle) {
++      bundle = {
++        names: [engineName],
++        load: async () => ({
++          default: {
++            [`./engines/${engineName}`]: await loader()
++          }
++        })
++      };
++      this.loaderBundles.set(loader, bundle);
++    }
++    return bundle;
+   }
+   isEngine(name) {
+     return Boolean(this._engineInfoByRoute[name]);
