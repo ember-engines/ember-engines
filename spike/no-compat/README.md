@@ -156,11 +156,12 @@ the registry would cache the loader as the engine.
    only compat sets. embroider-build/embroider#2848 removed that gate, and 4.0.0
    is the first release without it. 4.0.1 also recovers when a bundle fails to
    load (embroider-build/embroider#2870). To load engines registered as
-   loaders, `patches/` adds a fallback to its `lazyEngine()`: when the global
-   has no bundle for an engine, it asks the resolver for `engine:<name>`, and a
-   function without a prototype (an Engine class always has one) is a loader
-   it calls on the engine's first visit. Calling that loader early is all a
-   prefetch needs. Compat apps keep using the global.
+   loaders, `patches/` applies embroider-build/embroider#2879, which adds a
+   fallback to its `lazyEngine()`: when the global has no bundle for an
+   engine, it asks the resolver for `engine:<name>`, and a function without a
+   prototype (an Engine class always has one) is a loader it calls on the
+   engine's first visit. Calling that loader early is all a prefetch needs.
+   Compat apps keep using the global.
 3. **Register nested routable engines on the host.** Ember's router builds
    every routable engine instance from the root owner. The plugin finds them
    through the engines' dependencies.
