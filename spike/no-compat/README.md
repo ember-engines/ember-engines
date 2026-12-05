@@ -37,7 +37,7 @@ server on Node 24 and 26.
 
 ## What it shows
 
-- `host` and `host-compat` run the same 19 acceptance tests and 5 runtime
+- `host` and `host-compat` run the same 19 acceptance tests and 6 runtime
   tests. The compat copies are generated from `host/tests`, so the two can't
   drift. The tests cover:
   - JS and CSS loading lazily;
@@ -88,6 +88,13 @@ server on Node 24 and 26.
   the same app.
 - Engines set `engineName`, because Ember doesn't pass the name to
   `buildInstance`.
+- An engine that needs nothing leaves out `dependencies`, and its host needs
+  no `engines` entry for it.
+- A host shares its WarpDrive store under its own name, `services: ['store']`,
+  because code in the engine injects it as `store`. The store belongs to the
+  host: legacy WarpDrive resolves `Model` classes through the store's owner,
+  so models defined in an engine aren't found. We plan to deprecate relying on
+  that; with schemas, an engine registers its own on the shared store.
 - One private call remains: `ensureInitializers()`, which the stock
   `buildInstance` makes too.
 - A missing service or external route throws, in production too. v1 asserted,
@@ -135,9 +142,12 @@ engine, because the registry remembers a miss.
    `splitAtRoutes`) only inside `@embroider/virtual/compat-modules`, which a
    strict-resolver app doesn't import. `runtime/vite.mjs` generates the same
    from package metadata, with keys `./engines/<name>` and
-   `./route-maps/<name>`. `pnpm demo:no-registration` shows the failure
-   without it. Filed as embroider-build/embroider#2863, which waits on
-   Embroider's config file support.
+   `./route-maps/<name>`. When the app's own package is an engine (an
+   engine's demo app and tests), the plugin registers it from `src/`, eagerly,
+   so a demo app spreads the same `modules` as any host.
+   `pnpm demo:no-registration` shows the failure without it. Filed as
+   embroider-build/embroider#2863, which waits on Embroider's config file
+   support.
 2. **Use `@embroider/router` 4.0 or later.** 3.x only enables lazy loading
    when the macros global config has `@embroider/core: { active: true }`, which
    only compat sets. embroider-build/embroider#2848 removed that gate, and 4.0.0

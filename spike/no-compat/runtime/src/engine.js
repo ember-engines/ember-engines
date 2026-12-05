@@ -12,7 +12,8 @@ import EngineRouterService from './services/router.js';
 //
 // The host side is unchanged from ember-engines: the parent's `engines` map,
 // keyed by engine name, lists `dependencies: { services, externalRoutes }`.
-// A service entry can rename: `{ localName: 'hostName' }`.
+// A service entry can rename: `{ localName: 'hostName' }`. An engine that
+// needs nothing leaves out `dependencies`, and its parent needs no entry.
 //
 // One private call remains: `ensureInitializers()`, which the stock
 // `buildInstance` makes before creating the instance.

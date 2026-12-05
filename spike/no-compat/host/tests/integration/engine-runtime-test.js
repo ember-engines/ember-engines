@@ -34,6 +34,14 @@ module('Integration | engine runtime', function (hooks) {
     return owner.buildChildEngineInstance(name);
   }
 
+  test('an engine that needs nothing boots without an entry in the parent', async function (assert) {
+    let engine = build(this.owner, 'needs-nothing');
+    await engine.boot();
+
+    assert.false('needs-nothing' in this.owner.base.engines, 'the parent has no contract for it');
+    assert.ok(engine.lookup('service:router'), 'the instance was wired');
+  });
+
   test('a service the parent does not provide fails the boot, with nothing registered', function (assert) {
     let engine = build(this.owner, 'needs-service', { services: ['session', 'cart'] });
 

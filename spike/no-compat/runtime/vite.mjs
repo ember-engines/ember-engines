@@ -13,6 +13,10 @@
 // Engines are found by keyword (`ember-engine`) anywhere in the app's addon
 // graph. That includes engines that only another engine depends on, because
 // Ember's router builds every routable engine instance from the root owner.
+//
+// When the root package is itself an engine, its demo app and tests are the
+// host. It's registered from `src/`, eagerly, so they run the engine's source
+// the same way a real host would run its build.
 
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -66,6 +70,18 @@ export function discoverAddons(root) {
 export function discoverEngines(root) {
   let engines = new Map();
 
+  let self = readPackage(root);
+  if ((self.keywords ?? []).includes('ember-engine')) {
+    engines.set(self.name, {
+      name: self.name,
+      dir: root,
+      from: root,
+      lazy: false,
+      routable: Boolean(self.exports?.['./routes']),
+      fromSource: true,
+    });
+  }
+
   for (let { pkg: dep, dir: depDir, from } of discoverAddons(root)) {
     if (!dep.keywords.includes('ember-engine')) continue;
 
@@ -76,6 +92,7 @@ export function discoverEngines(root) {
       );
     }
     let existing = engines.get(dep.name);
+    if (existing?.fromSource) continue;
     if (existing && existing.dir !== depDir) {
       throw new Error(
         `Two copies of engine ${dep.name}: ${existing.dir} and ${depDir}. Engines are registered by name, so only one can be mounted.`,
@@ -118,7 +135,8 @@ export function engines({ root = process.cwd(), disabled = false } = {}) {
 
       for (let [i, engine] of found.entries()) {
         let importer = join(engine.from, 'package.json');
-        let entry = await this.resolve(`${engine.name}/engine`, importer);
+        let specifier = (module) => (engine.fromSource ? `./src/${module}` : `${engine.name}/${module}`);
+        let entry = await this.resolve(specifier('engine'), importer);
         if (!entry) {
           throw new Error(`Engine ${engine.name} must export ./engine (checked from ${engine.from}).`);
         }
@@ -129,7 +147,7 @@ export function engines({ root = process.cwd(), disabled = false } = {}) {
           throw new Error(`Lazy engine ${engine.name} must export ./routes (checked from ${engine.from}).`);
         }
         if (engine.routable) {
-          let routes = await this.resolve(`${engine.name}/routes`, importer);
+          let routes = await this.resolve(specifier('routes'), importer);
           if (!routes) {
             throw new Error(`Engine ${engine.name} exports ./routes, but it doesn't resolve (checked from ${engine.from}).`);
           }
