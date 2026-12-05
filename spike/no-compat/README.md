@@ -2,7 +2,7 @@
 
 What a v2 engine and its runtime need so that an app runs them without
 `@embroider/compat`, and so that a compat app can run the same engines during
-a migration. Tested on ember-source 7.3.1, @embroider/core 4.6.10,
+a migration. Tested on ember-source 7.5.0-beta.4, @embroider/core 4.6.10,
 @embroider/router 4.0.1,
 @embroider/vite 1.8, Vite 8.3, Babel 8.
 
@@ -164,12 +164,11 @@ engine, because the registry remembers a miss.
 
 - A routeless engine can't be lazy: nothing routes into it, so nothing would
   load it. `runtime/vite.mjs` rejects a lazy engine without `./routes`.
-- In Ember 7.3, `{{mount}}` calls the engine's `template:application` as a
-  template factory, so a routeless engine's application template has to be one
-  (`precompileTemplate()`, see `widget/src/templates/application.js`). A
-  `.gjs` `<template>` works for route templates, which may be components,
-  but not here. emberjs/ember.js#21807 lets it be a component too. It's merged
-  on main but not released yet.
+- A routeless engine's application template is a `.gjs` `<template>`
+  (`widget/src/templates/application.gjs`), which needs Ember 7.5
+  (emberjs/ember.js#21807). Before that, `{{mount}}` called it as a template
+  factory, so it had to be a `precompileTemplate()`. That's why `widget`
+  requires `ember-source >= 7.5.0-beta.4`, while the other engines work from 7.2.
 - Laziness is static. v1 apps often turned lazy loading off in development
   (`lazyLoading.enabled = EMBER_ENV !== 'development'` in the engine's
   `index.js`). `lazy-engine` is package metadata, so an engine is lazy, or

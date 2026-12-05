@@ -75,7 +75,7 @@
     "@tsdown/css": "0.23.7",
     "babel-plugin-ember-template-compilation": "^4.0.1",
     "ember-qunit": "^9.1.0",
-    "ember-source": "~7.3.0",
+    "ember-source": "~7.5.0-beta.4",
     "qunit": "^2.26.0",
     "qunit-dom": "^3.6.0",
     "sass-embedded": "^1.104.1",
