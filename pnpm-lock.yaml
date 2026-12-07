@@ -145,8 +145,8 @@ importers:
         specifier: ^2.0.0
         version: 2.0.0
       ember-asset-loader:
-        specifier: ^1.0.0
-        version: 1.0.0
+        specifier: ^2.0.0
+        version: 2.0.0
       ember-cli-babel:
         specifier: ^8.2.0
         version: 8.2.0(@babel/core@7.28.5)
@@ -7385,8 +7385,8 @@ packages:
   /electron-to-chromium@1.5.267:
     resolution: {integrity: sha512-0Drusm6MVRXSOJpGbaSVgcQsuB4hEkMpHXaVstcPmhu5LIedxs1xNK/nIxmQIU/RPC0+1/o0AVZfBTkTNJOdUw==}
 
-  /ember-asset-loader@1.0.0:
-    resolution: {integrity: sha512-JXr9bEkkzXiamW2kMk36U2VugLzo4MeoTQGRxvpNFqU1oldUMzm/yFPVvtjsVOjishH4pVwQuOK9Sjrx9E2xZg==}
+  /ember-asset-loader@2.0.0:
+    resolution: {integrity: sha512-eOuSmltk0STMVdcDRgRuvr/k18IxGoHVd9v5ikzAUiGXQ0i+GKnsxF01GiE7SmJ+BP9wrdETHGiOk2cK58mQKA==}
     engines: {node: 14.* || 16.* || >= 17}
     dependencies:
       broccoli-caching-writer: 3.0.3

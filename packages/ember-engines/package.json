@@ -117,7 +117,7 @@
     "broccoli-funnel": "^3.0.8",
     "broccoli-merge-trees": "^4.2.0",
     "calculate-cache-key-for-tree": "^2.0.0",
-    "ember-asset-loader": "^1.0.0",
+    "ember-asset-loader": "^2.0.0",
     "ember-cli-babel": "^8.2.0",
     "ember-cli-htmlbars": "^7.0.1",
     "ember-cli-preprocess-registry": "^5.0.1",
