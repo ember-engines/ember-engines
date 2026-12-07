@@ -85,6 +85,10 @@ module.exports = async function () {
         npm: {
           devDependencies: {
             'ember-source': await getChannelURL('release'),
+            'ember-cli': '^7.4.0',
+            '@ember/test-helpers': '^5.8.1',
+            '@glimmer/component': '^2.0.0',
+            '@ember/test-waiters': '^4.1.2',
             'ember-engines-router-service': '*',
             'ember-export-application-global': null,
           },
@@ -95,6 +99,10 @@ module.exports = async function () {
         npm: {
           devDependencies: {
             'ember-source': await getChannelURL('beta'),
+            'ember-cli': '^7.4.0',
+            '@ember/test-helpers': '^5.8.1',
+            '@glimmer/component': '^2.0.0',
+            '@ember/test-waiters': '^4.1.2',
             'ember-engines-router-service': '*',
             'ember-export-application-global': null,
           },
@@ -105,6 +113,10 @@ module.exports = async function () {
         npm: {
           devDependencies: {
             'ember-source': await getChannelURL('canary'),
+            'ember-cli': '^7.4.0',
+            '@ember/test-helpers': '^5.8.1',
+            '@glimmer/component': '^2.0.0',
+            '@ember/test-waiters': '^4.1.2',
             'ember-engines-router-service': '*',
             'ember-export-application-global': null,
           },
