@@ -1,5 +1,3 @@
-import { buildRoutes } from 'ember-engines-runtime';
-
-export default buildRoutes(function () {
+export default function () {
   this.route('cart');
-});
+}

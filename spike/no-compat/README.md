@@ -11,7 +11,7 @@ lists each engine chunk as it loads.
 
 | Package | What it is |
 | --- | --- |
-| `runtime/` | The runtime pieces of v1 ember-engines, reworked for v2:<br>• `./engine` is an `Engine` base class that applies the host/engine contract (see below) without patching Ember;<br>• `buildRoutes`;<br>• a Glimmer `<LinkToExternal>`;<br>• `./services/router`, the engine's router service;<br>• `./vite`, with the host plugin `engines()` (registration);<br>• `./test-support`, with `setupEngine` and `loadEngine`. |
+| `runtime/` | The runtime pieces of v1 ember-engines, reworked for v2:<br>• `./engine` is an `Engine` base class that applies the host/engine contract (see below) without patching Ember;<br>• a Glimmer `<LinkToExternal>`;<br>• `./services/router`, the engine's router service;<br>• `./vite`, with the host plugin `engines()` (registration);<br>• `./test-support`, with `setupEngine` and `loadEngine`. |
 | `blog/` | A v2 lazy engine built with tsdown + `@nullvoxpopuli/ember-rolldown`. It has Sass, query params and three external routes, is mounted twice, and has its own isolation app (`demo-app/`, `tests/`). |
 | `comments/` | A v2 lazy engine mounted inside `blog`, built with rollup + `@embroider/addon-dev` (its `importMetaGlob()`), with plain CSS. |
 | `shop/` | A v2 eager engine (routable, no `lazy-engine`), bundled with the host. |
@@ -200,6 +200,9 @@ the registry would cache the loader as the engine.
   `implicit-modules: ["./routes.js"]` for compat apps.
 - Exports for `./engine`, `./engine.js`, `./routes` and `./routes.js` (compat
   imports `routes.js`).
+- `routes.js` default-exports the route map as a plain function. Compat apps
+  need ember-resolver 13.3 or later for that; older versions only accept a map
+  wrapped in v1's `buildRoutes`.
 - `engine.js` extends `ember-engines-runtime/engine`, sets `engineName`, and
   declares `modules = import.meta.glob(...)`, expanded at build time.
 - Styles imported from `engine.js`, compiled at build time. Sass works when

@@ -1,6 +1,4 @@
-import { buildRoutes } from 'ember-engines-runtime';
-
-export default buildRoutes(function () {
+export default function () {
   this.route('post', { path: '/post/:id' });
   this.mount('comments');
-});
+}

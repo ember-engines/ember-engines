@@ -7,10 +7,6 @@
     "ember-addon"
   ],
   "exports": {
-    ".": {
-      "workspace-source": "./src/index.js",
-      "default": "./dist/index.js"
-    },
     "./engine": {
       "workspace-source": "./src/engine.js",
       "default": "./dist/engine.js"
