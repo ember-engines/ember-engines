@@ -2,7 +2,7 @@ import Service from '@ember/service';
 import { getOwner } from '@ember/owner';
 import { dependentKeyCompat } from '@ember/object/compat';
 import { assert } from '@ember/debug';
-import { isDestroying } from '@ember/destroyable';
+import { isDestroying, registerDestructor } from '@ember/destroyable';
 import { rootOwner } from '../-private/root-owner.js';
 
 // As with Ember's RouterService, an empty string or one starting with `/` is a
@@ -37,17 +37,17 @@ export default class EngineRouterService extends Service {
     super(owner);
     this.#host.on('routeWillChange', this.#routeWillChange);
     this.#host.on('routeDidChange', this.#routeDidChange);
-  }
-
-  willDestroy() {
-    super.willDestroy();
-    // An event the host is already dispatching can still reach #send.
-    this.#listeners.clear();
-    // When the whole app is torn down, the host's router goes too.
-    if (!isDestroying(this.#host)) {
-      this.#host.off('routeWillChange', this.#routeWillChange);
-      this.#host.off('routeDidChange', this.#routeDidChange);
-    }
+    // A destructor, not willDestroy: plain services built without Ember's
+    // classic features never call willDestroy.
+    registerDestructor(this, () => {
+      // An event the host is already dispatching can still reach #send.
+      this.#listeners.clear();
+      // When the whole app is torn down, the host's router goes too.
+      if (!isDestroying(this.#host)) {
+        this.#host.off('routeWillChange', this.#routeWillChange);
+        this.#host.off('routeDidChange', this.#routeDidChange);
+      }
+    });
   }
 
   #routeName(name) {
