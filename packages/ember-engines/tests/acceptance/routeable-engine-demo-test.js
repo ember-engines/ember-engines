@@ -1,5 +1,6 @@
 /* eslint-disable ember/no-private-routing-service */
-import { module, test } from 'qunit';
+import { module, test, skip } from 'qunit';
+import EmberRouter from '@ember/routing/router';
 import sinon from 'sinon';
 import { setupApplicationTest } from 'ember-qunit';
 import { currentURL, visit, click } from '@ember/test-helpers';
@@ -8,6 +9,10 @@ import {
   importSync,
   dependencySatisfies,
 } from '@embroider/macros';
+
+// From Ember 7.5, router-ext wraps Ember's own route lookup instead of replacing it.
+const testWithRouteManagers =
+  typeof EmberRouter.prototype.getRoute === 'function' ? test : skip;
 
 module('Acceptance | routable engine demo', function (hooks) {
   setupApplicationTest(hooks);
@@ -439,4 +444,17 @@ module('Acceptance | routable engine demo', function (hooks) {
     appInit.restore();
     instanceInit.restore();
   });
+
+  testWithRouteManagers(
+    'a second visit keeps the same route lookup',
+    async function (assert) {
+      let router = this.owner.lookup('router:main');
+
+      await visit('/routable-engine-demo/blog/new');
+      let { getRoute } = router._routerMicrolib;
+      await visit('/routable-engine-demo');
+
+      assert.strictEqual(router._routerMicrolib.getRoute, getRoute);
+    },
+  );
 });
