@@ -11,10 +11,14 @@ if (!version) throw new Error('Usage: node scripts/use-ember.mjs <ember-source v
 
 const file = new URL('../pnpm-workspace.yaml', import.meta.url);
 const yaml = readFileSync(file, 'utf8');
-if (!yaml.includes('\noverrides:\n')) throw new Error('pnpm-workspace.yaml has no overrides block');
-
 const override = `  ember-source: ${JSON.stringify(version)}\n`;
-const updated = /^ {2}ember-source: .*\n/m.test(yaml)
-  ? yaml.replace(/^ {2}ember-source: .*\n/m, override)
-  : yaml.replace('\noverrides:\n', `\noverrides:\n${override}`);
+
+let updated;
+if (/^ {2}ember-source: .*\n/m.test(yaml)) {
+  updated = yaml.replace(/^ {2}ember-source: .*\n/m, override);
+} else if (yaml.includes('\noverrides:\n')) {
+  updated = yaml.replace('\noverrides:\n', `\noverrides:\n${override}`);
+} else {
+  updated = `${yaml.trimEnd()}\n\noverrides:\n${override}`;
+}
 writeFileSync(file, updated);
