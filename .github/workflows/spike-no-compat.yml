@@ -71,6 +71,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - ember: 7.2.1
+            override: 7.2.1
           - ember: 7.4.2
             override: 7.4.2
           - ember: 7.5 beta, from the lockfile

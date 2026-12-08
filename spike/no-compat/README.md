@@ -36,8 +36,8 @@ pnpm --filter host start          # dev server; workspace engines served from sr
 ```
 
 CI (`.github/workflows/spike-no-compat.yml`) runs all of these except the dev
-server: the suite on Node 24 with ember-source 7.4.2 and the 7.5 beta, the
-rest on Node 24 and 26 with the beta.
+server: the suite on Node 24 with ember-source 7.2.1, 7.4.2 and the 7.5 beta,
+the rest on Node 24 and 26 with the beta.
 
 ## What it shows
 
@@ -90,11 +90,11 @@ rest on Node 24 and 26 with the beta.
 
 `suite/` moves v1's fixture engines to v2 and runs 59 of ember-engines' 61
 tests against them in both hosts. Ported tests are unchanged wherever v2 allows.
-On ember-source 7.4.2, both hosts pass everything but the one test v1 also skips
-before 7.5. On 7.5.0-beta.4, both fail the same three tests v1 fails there, for
-the same upstream reasons: the Route Manager renders early
+On ember-source 7.2.1 and 7.4.2, both hosts pass everything but the one test v1
+also skips before 7.5. On 7.5.0-beta.4, both fail the same three tests v1 fails
+there, for the same upstream reasons: the Route Manager renders early
 (emberjs/ember.js#21862, #21864), and `currentRouteInfos` is read before routing
-starts (#21849, fixed on canary). CI runs both. On beta,
+starts (#21849, fixed on canary). CI runs all three. On beta,
 `scripts/test-suite-host.mjs` passes only if exactly the tests in
 `suite/known-failures/ember-7.5-beta.txt` fail, so a new failure, or one of
 those three starting to pass, turns it red. v1's own beta scenario is red for
@@ -278,7 +278,8 @@ the registry would cache the loader as the engine.
   (emberjs/ember.js#21807). Before that, `{{mount}}` called it as a template
   factory, so it had to be a `precompileTemplate()`. That's why `widget`
   requires `ember-source >= 7.5.0-beta.4`. The other engines should work from
-  7.2, the runtime's floor, but CI only runs 7.4.2 (the suite) and the beta.
+  7.2, the runtime's floor: CI runs the suite on 7.2.1 and 7.4.2, but the
+  spike's own engines only on the beta.
 - Laziness is static. v1 apps often turned lazy loading off in development
   (`lazyLoading.enabled = EMBER_ENV !== 'development'` in the engine's
   `index.js`). `lazy-engine` is package metadata, so an engine is lazy, or
