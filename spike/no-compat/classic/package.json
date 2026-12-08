@@ -10,7 +10,7 @@
   "dependencies": {
     "ember-cli-babel": "^8.2.0",
     "ember-cli-htmlbars": "^7.0.1",
-    "ember-engines": "^0.13.1",
+    "ember-engines": "^0.14.0",
     "ember-load-initializers": "^3.0.1",
     "ember-resolver": "^13.3.0"
   },

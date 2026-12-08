@@ -181,9 +181,6 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
-overrides:
-  ember-cli-htmlbars: ^7.0.1
-
 importers:
 
   .: {}
@@ -279,8 +276,8 @@ importers:
         specifier: ^7.0.1
         version: 7.0.1(@babel/core@7.29.13(supports-color@8.1.1))(ember-source@7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1))(supports-color@8.1.1)
       ember-engines:
-        specifier: ^0.13.1
-        version: 0.13.1(ember-source@7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1))(supports-color@8.1.1)
+        specifier: ^0.14.0
+        version: 0.14.0(ember-source@7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1))(supports-color@8.1.1)
       ember-load-initializers:
         specifier: ^3.0.1
         version: 3.0.1(ember-source@7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1))
@@ -461,8 +458,8 @@ importers:
         specifier: ~7.3.0
         version: 7.3.0(@babel/core@8.1.3)(@types/node@26.6.10)(debug@4.4.3(supports-color@8.1.1))(ejs@3.1.10)(handlebars@4.7.10)(supports-color@8.1.1)(underscore@1.13.8)
       ember-engines:
-        specifier: ^0.13.1
-        version: 0.13.1(ember-source@7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1))(supports-color@8.1.1)
+        specifier: ^0.14.0
+        version: 0.14.0(ember-source@7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1))(supports-color@8.1.1)
       ember-engines-runtime:
         specifier: workspace:*
         version: link:../runtime
@@ -3501,8 +3498,8 @@ packages:
   electron-to-chromium@1.5.494:
     resolution: {integrity: sha512-Tph7ohL4Xc0ft3DXElYEIVTmPI3H0MtPCTdgtz5AwWGZG6q+vMiT3IzJ3RJX/HJQ8pYzeimQyvi6SsBTOS0nyQ==}
 
-  ember-asset-loader@1.0.0:
-    resolution: {integrity: sha512-JXr9bEkkzXiamW2kMk36U2VugLzo4MeoTQGRxvpNFqU1oldUMzm/yFPVvtjsVOjishH4pVwQuOK9Sjrx9E2xZg==}
+  ember-asset-loader@2.0.0:
+    resolution: {integrity: sha512-eOuSmltk0STMVdcDRgRuvr/k18IxGoHVd9v5ikzAUiGXQ0i+GKnsxF01GiE7SmJ+BP9wrdETHGiOk2cK58mQKA==}
     engines: {node: 14.* || 16.* || >= 17}
 
   ember-cli-babel-plugin-helpers@1.1.1:
@@ -3561,9 +3558,9 @@ packages:
     engines: {node: '>= 20.19.0'}
     hasBin: true
 
-  ember-engines@0.13.1:
-    resolution: {integrity: sha512-aWoBBBlI0CfQFxL4Lz1ylqGCEtEtO+gSyS0E0Jx0aUVvZFvRccbbMOdRL8oMuenxmxjgJoiASvf2rtyF1sBN2Q==}
-    engines: {node: 16.* || 18.* || >= 20}
+  ember-engines@0.14.0:
+    resolution: {integrity: sha512-oFcLWLdQPF41nYG+rX29QP7bXa+LkBqOhzFWcrNYjshsGcaK5BqDIBilmLkmbd/Ze5B1PPSy4tjVecA94Qn1TQ==}
+    engines: {node: '>= 20'}
     peerDependencies:
       ember-engines-router-service: '>=0.5.0'
       ember-source: '>=3.28.12'
@@ -4004,6 +4001,7 @@ packages:
   glob@13.0.7:
     resolution: {integrity: sha512-wfsFgXQ8A3SEI9XGf7Nl3Y9l7ffSrGh7SUCT7vU/2CzYPep9kjxAn1S40F9OPKxAMGCVl7HtNlJhrCJUeUq83g==}
     engines: {node: 18 || 20 || >=22}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   glob@14.0.6:
     resolution: {integrity: sha512-OwXjVP2svY5EyLY75Vek96C8qK43gqrt4xsZ+qSILdnaEiJPXkd62mcfUSNx/TQErQRdu5uM5kF67sfONragKw==}
@@ -9481,7 +9479,7 @@ snapshots:
 
   electron-to-chromium@1.5.494: {}
 
-  ember-asset-loader@1.0.0(supports-color@8.1.1):
+  ember-asset-loader@2.0.0(supports-color@8.1.1):
     dependencies:
       broccoli-caching-writer: 3.1.0(supports-color@8.1.1)
       broccoli-funnel: 3.0.8(supports-color@8.1.1)
@@ -9798,7 +9796,7 @@ snapshots:
       - walrus
       - whiskers
 
-  ember-engines@0.13.1(ember-source@7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1))(supports-color@8.1.1):
+  ember-engines@0.14.0(ember-source@7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1))(supports-color@8.1.1):
     dependencies:
       '@babel/core': 7.29.13(supports-color@8.1.1)
       '@embroider/macros': 1.21.4(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1)
@@ -9812,7 +9810,7 @@ snapshots:
       broccoli-funnel: 3.0.8(supports-color@8.1.1)
       broccoli-merge-trees: 4.2.0(supports-color@8.1.1)
       calculate-cache-key-for-tree: 2.0.0
-      ember-asset-loader: 1.0.0(supports-color@8.1.1)
+      ember-asset-loader: 2.0.0(supports-color@8.1.1)
       ember-cli-babel: 8.3.2(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1)
       ember-cli-htmlbars: 7.0.1(@babel/core@7.29.13(supports-color@8.1.1))(ember-source@7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1))(supports-color@8.1.1)
       ember-cli-preprocess-registry: 5.0.1(supports-color@8.1.1)
