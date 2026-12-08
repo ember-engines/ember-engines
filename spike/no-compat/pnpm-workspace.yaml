@@ -7,6 +7,8 @@ packages:
   - widget
   - host
   - host-compat
+  # The ember-engines test suite and its fixture engines, ported to v2.
+  - suite/*
 
 # v1 ember-engines (installed in host-compat only) needs ember-cli-htmlbars 7 on ember-source 7.
 overrides:

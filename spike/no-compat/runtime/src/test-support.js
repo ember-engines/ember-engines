@@ -45,13 +45,22 @@ export async function loadEngine(engineName) {
   return engine;
 }
 
-// What @embroider/router does when a lazy engine's route is first entered: a
-// lazy engine is registered as a loader, `() => import(...)`, until then. An
-// Engine class always has a prototype; a loader doesn't.
+// What @embroider/router does when a lazy engine's route is first entered.
+// Without compat, a lazy engine is registered as a loader, `() => import(...)`,
+// until then; an Engine class always has a prototype, and a loader doesn't.
+// With compat, it isn't registered at all until one of compat's bundles loads.
 async function loadLazyEngine(owner, engineName) {
   let resolver = owner.lookup('resolver:current');
-  let loader = resolver.resolve(`engine:${engineName}`);
-  if (typeof loader !== 'function' || 'prototype' in loader) return;
+  let found = resolver.resolve(`engine:${engineName}`);
 
-  resolver.addModules({ [`./engines/${engineName}`]: await loader() });
+  if (typeof found === 'function' && !('prototype' in found)) {
+    resolver.addModules({ [`./engines/${engineName}`]: await found() });
+    return;
+  }
+
+  let bundle = found ? undefined : globalThis._embroiderEngineBundles_?.find((b) => b.names.includes(engineName));
+  if (bundle) {
+    let { default: modules } = await bundle.load();
+    resolver.addModules(modules);
+  }
 }

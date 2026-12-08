@@ -546,6 +546,307 @@ importers:
         specifier: ^4.63.3
         version: 4.68.8
 
+  suite/common-components:
+    dependencies:
+      '@embroider/addon-shim':
+        specifier: ^1.11.0
+        version: 1.11.0
+      decorator-transforms:
+        specifier: ^2.4.0
+        version: 2.4.0(@babel/core@8.1.3)
+    devDependencies:
+      '@babel/core':
+        specifier: ^8.1.3
+        version: 8.1.3
+      '@embroider/addon-dev':
+        specifier: ^8.6.0
+        version: 8.6.0(rollup@4.68.8)(supports-color@8.1.1)
+      '@glimmer/component':
+        specifier: ^2.1.1
+        version: 2.2.1
+      '@rollup/plugin-babel':
+        specifier: ^7.1.0
+        version: 7.1.0(@babel/core@8.1.3)(rollup@4.68.8)(supports-color@8.1.1)
+      babel-plugin-ember-template-compilation:
+        specifier: ^4.0.1
+        version: 4.0.2
+      ember-source:
+        specifier: ~7.5.0-beta.4
+        version: 7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1)
+      rollup:
+        specifier: ^4.63.3
+        version: 4.68.8
+
+  suite/eager-blog:
+    dependencies:
+      '@embroider/addon-shim':
+        specifier: ^1.11.0
+        version: 1.11.0
+      decorator-transforms:
+        specifier: ^2.4.0
+        version: 2.4.0(@babel/core@8.1.3)
+      ember-engines-runtime:
+        specifier: workspace:*
+        version: link:../../runtime
+    devDependencies:
+      '@babel/core':
+        specifier: ^8.1.3
+        version: 8.1.3
+      '@embroider/addon-dev':
+        specifier: ^8.6.0
+        version: 8.6.0(rollup@4.68.8)(supports-color@8.1.1)
+      '@glimmer/component':
+        specifier: ^2.1.1
+        version: 2.2.1
+      '@rollup/plugin-babel':
+        specifier: ^7.1.0
+        version: 7.1.0(@babel/core@8.1.3)(rollup@4.68.8)(supports-color@8.1.1)
+      babel-plugin-ember-template-compilation:
+        specifier: ^4.0.1
+        version: 4.0.2
+      ember-source:
+        specifier: ~7.5.0-beta.4
+        version: 7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1)
+      rollup:
+        specifier: ^4.63.3
+        version: 4.68.8
+
+  suite/ember-blog:
+    dependencies:
+      '@embroider/addon-shim':
+        specifier: ^1.11.0
+        version: 1.11.0
+      decorator-transforms:
+        specifier: ^2.4.0
+        version: 2.4.0(@babel/core@8.1.3)
+      ember-engines-runtime:
+        specifier: workspace:*
+        version: link:../../runtime
+    devDependencies:
+      '@babel/core':
+        specifier: ^8.1.3
+        version: 8.1.3
+      '@embroider/addon-dev':
+        specifier: ^8.6.0
+        version: 8.6.0(rollup@4.68.8)(supports-color@8.1.1)
+      '@glimmer/component':
+        specifier: ^2.1.1
+        version: 2.2.1
+      '@rollup/plugin-babel':
+        specifier: ^7.1.0
+        version: 7.1.0(@babel/core@8.1.3)(rollup@4.68.8)(supports-color@8.1.1)
+      babel-plugin-ember-template-compilation:
+        specifier: ^4.0.1
+        version: 4.0.2
+      ember-source:
+        specifier: ~7.5.0-beta.4
+        version: 7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1)
+      rollup:
+        specifier: ^4.63.3
+        version: 4.68.8
+
+  suite/ember-chat:
+    dependencies:
+      '@embroider/addon-shim':
+        specifier: ^1.11.0
+        version: 1.11.0
+      common-components:
+        specifier: workspace:*
+        version: link:../common-components
+      decorator-transforms:
+        specifier: ^2.4.0
+        version: 2.4.0(@babel/core@8.1.3)
+      ember-engines-runtime:
+        specifier: workspace:*
+        version: link:../../runtime
+    devDependencies:
+      '@babel/core':
+        specifier: ^8.1.3
+        version: 8.1.3
+      '@embroider/addon-dev':
+        specifier: ^8.6.0
+        version: 8.6.0(rollup@4.68.8)(supports-color@8.1.1)
+      '@glimmer/component':
+        specifier: ^2.1.1
+        version: 2.2.1
+      '@rollup/plugin-babel':
+        specifier: ^7.1.0
+        version: 7.1.0(@babel/core@8.1.3)(rollup@4.68.8)(supports-color@8.1.1)
+      babel-plugin-ember-template-compilation:
+        specifier: ^4.0.1
+        version: 4.0.2
+      ember-source:
+        specifier: ~7.5.0-beta.4
+        version: 7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1)
+      rollup:
+        specifier: ^4.63.3
+        version: 4.68.8
+
+  suite/host:
+    devDependencies:
+      '@babel/core':
+        specifier: ^8.1.3
+        version: 8.1.3
+      '@babel/plugin-transform-runtime':
+        specifier: ^8.1.2
+        version: 8.1.2(@babel/core@8.1.3)
+      '@babel/runtime':
+        specifier: ^8.1.3
+        version: 8.1.3
+      '@ember/test-helpers':
+        specifier: ^5.4.3
+        version: 5.8.0(@babel/core@8.1.3)
+      '@embroider/core':
+        specifier: ^4.6.10
+        version: 4.6.10(supports-color@8.1.1)
+      '@embroider/macros':
+        specifier: ^1.21.4
+        version: 1.21.4(@babel/core@8.1.3)(supports-color@8.1.1)
+      '@embroider/router':
+        specifier: ^4.0.1
+        version: 4.0.1(patch_hash=0c8109089645ba6ebba88afadea7570d556c6fecc6e57405ce9e2a61204b5f5e)(@embroider/core@4.6.10(supports-color@8.1.1))
+      '@embroider/vite':
+        specifier: ^1.8.3
+        version: 1.8.3(@babel/core@8.1.3)(@embroider/core@4.6.10(supports-color@8.1.1))(supports-color@8.1.1)(vite@8.3.8(@types/node@26.6.10)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+      '@glimmer/component':
+        specifier: ^2.1.1
+        version: 2.2.1
+      '@rollup/plugin-babel':
+        specifier: ^7.1.0
+        version: 7.1.0(@babel/core@8.1.3)(rollup@4.68.8)(supports-color@8.1.1)
+      babel-plugin-ember-template-compilation:
+        specifier: ^4.0.1
+        version: 4.0.2
+      decorator-transforms:
+        specifier: ^2.4.0
+        version: 2.4.0(@babel/core@8.1.3)
+      eager-blog:
+        specifier: workspace:*
+        version: link:../eager-blog
+      ember-blog:
+        specifier: workspace:*
+        version: link:../ember-blog
+      ember-chat:
+        specifier: workspace:*
+        version: link:../ember-chat
+      ember-engines-runtime:
+        specifier: workspace:*
+        version: link:../../runtime
+      ember-qunit:
+        specifier: ^9.1.0
+        version: 9.2.1(@ember/test-helpers@5.8.0(@babel/core@8.1.3))(qunit@2.26.0)
+      ember-sinon-qunit:
+        specifier: ^7.5.0
+        version: 7.5.0(@babel/core@8.1.3)(ember-source@7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1))(qunit@2.26.0)(sinon@21.1.2)
+      ember-source:
+        specifier: ~7.5.0-beta.4
+        version: 7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1)
+      qunit:
+        specifier: ^2.26.0
+        version: 2.26.0
+      qunit-dom:
+        specifier: ^3.6.0
+        version: 3.6.0
+      sinon:
+        specifier: ^21.0.0
+        version: 21.1.2
+      testem:
+        specifier: ^3.21.0
+        version: 3.21.5(@babel/core@8.1.3)(ejs@3.1.10)(handlebars@4.7.10)(supports-color@8.1.1)(underscore@1.13.8)
+      vite:
+        specifier: ^8.3.8
+        version: 8.3.8(@types/node@26.6.10)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1)
+
+  suite/host-compat:
+    devDependencies:
+      '@babel/core':
+        specifier: ^8.1.3
+        version: 8.1.3
+      '@babel/plugin-transform-runtime':
+        specifier: ^8.1.2
+        version: 8.1.2(@babel/core@8.1.3)
+      '@babel/runtime':
+        specifier: ^8.1.3
+        version: 8.1.3
+      '@ember/optional-features':
+        specifier: ^3.0.0
+        version: 3.0.0(@types/node@26.6.10)(supports-color@8.1.1)
+      '@ember/test-helpers':
+        specifier: ^5.4.3
+        version: 5.8.0(@babel/core@8.1.3)
+      '@embroider/compat':
+        specifier: ^4.1.28
+        version: 4.1.29(@embroider/core@4.6.10(supports-color@8.1.1))(supports-color@8.1.1)
+      '@embroider/config-meta-loader':
+        specifier: ^1.0.1
+        version: 1.0.1
+      '@embroider/core':
+        specifier: ^4.6.10
+        version: 4.6.10(supports-color@8.1.1)
+      '@embroider/macros':
+        specifier: ^1.21.4
+        version: 1.21.4(@babel/core@8.1.3)(supports-color@8.1.1)
+      '@embroider/router':
+        specifier: ^4.0.1
+        version: 4.0.1(patch_hash=0c8109089645ba6ebba88afadea7570d556c6fecc6e57405ce9e2a61204b5f5e)(@embroider/core@4.6.10(supports-color@8.1.1))
+      '@embroider/vite':
+        specifier: ^1.8.3
+        version: 1.8.3(@babel/core@8.1.3)(@embroider/core@4.6.10(supports-color@8.1.1))(supports-color@8.1.1)(vite@8.3.8(@types/node@26.6.10)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+      '@glimmer/component':
+        specifier: ^2.1.1
+        version: 2.2.1
+      '@rollup/plugin-babel':
+        specifier: ^7.1.0
+        version: 7.1.0(@babel/core@8.1.3)(rollup@4.68.8)(supports-color@8.1.1)
+      babel-plugin-ember-template-compilation:
+        specifier: ^4.0.1
+        version: 4.0.2
+      decorator-transforms:
+        specifier: ^2.4.0
+        version: 2.4.0(@babel/core@8.1.3)
+      eager-blog:
+        specifier: workspace:*
+        version: link:../eager-blog
+      ember-blog:
+        specifier: workspace:*
+        version: link:../ember-blog
+      ember-chat:
+        specifier: workspace:*
+        version: link:../ember-chat
+      ember-cli:
+        specifier: ~7.3.0
+        version: 7.3.0(@babel/core@8.1.3)(@types/node@26.6.10)(debug@4.4.3(supports-color@8.1.1))(ejs@3.1.10)(handlebars@4.7.10)(supports-color@8.1.1)(underscore@1.13.8)
+      ember-engines-runtime:
+        specifier: workspace:*
+        version: link:../../runtime
+      ember-qunit:
+        specifier: ^9.1.0
+        version: 9.2.1(@ember/test-helpers@5.8.0(@babel/core@8.1.3))(qunit@2.26.0)
+      ember-resolver:
+        specifier: ^13.3.0
+        version: 13.3.0
+      ember-sinon-qunit:
+        specifier: ^7.5.0
+        version: 7.5.0(@babel/core@8.1.3)(ember-source@7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1))(qunit@2.26.0)(sinon@21.1.2)
+      ember-source:
+        specifier: ~7.5.0-beta.4
+        version: 7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1)
+      qunit:
+        specifier: ^2.26.0
+        version: 2.26.0
+      qunit-dom:
+        specifier: ^3.6.0
+        version: 3.6.0
+      sinon:
+        specifier: ^21.0.0
+        version: 21.1.2
+      testem:
+        specifier: ^3.21.0
+        version: 3.21.5(@babel/core@8.1.3)(ejs@3.1.10)(handlebars@4.7.10)(supports-color@8.1.1)(underscore@1.13.8)
+      vite:
+        specifier: ^8.3.8
+        version: 8.3.8(@types/node@26.6.10)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1)
+
   ui-kit:
     dependencies:
       '@embroider/addon-shim':
@@ -2159,6 +2460,15 @@ packages:
     resolution: {integrity: sha512-tlqY9xq5ukxTUZBmoOp+m61cqwQD5pHJtFY3Mn8CA8ps6yghLH/Hw8UPdqg4OLmFW3IFlcXnQNmo/dh8HzXYIQ==}
     engines: {node: '>=18'}
 
+  '@sinonjs/commons@3.0.1':
+    resolution: {integrity: sha512-K3mCHKQ9sVh8o1C9cxkwxaOmXoAMlDxC1mYyHrjqOWEcBjYr76t96zL2zlj5dUGZ3HSw240X1qgH3Mjf1yJWpQ==}
+
+  '@sinonjs/fake-timers@15.5.0':
+    resolution: {integrity: sha512-i7HpIYIsUmdSTQbtBjs2b3VqMgDsVDWfzVPV3MuUrXVqJNZmzFB8YJeM9SPms2bGg5zg7HvKH31sPS1WoLLRFg==}
+
+  '@sinonjs/samsam@10.0.2':
+    resolution: {integrity: sha512-8lVwD1Df1BmzoaOLhMcGGcz/Jyr5QY2KSB75/YK1QgKzoabTeLdIVyhXNZK9ojfSKSdirbXqdbsXXqP9/Ve8+A==}
+
   '@socket.io/component-emitter@3.1.2':
     resolution: {integrity: sha512-9BCxFwvbGg/RsZK9tjXd8s4UcwR0MWeFQ1XEKIQVVvAGJyINdrqKMcTRyLoK8Rse1GjzLV9cwjWV1olXRWEXVA==}
 
@@ -2222,6 +2532,12 @@ packages:
 
   '@types/rimraf@2.0.5':
     resolution: {integrity: sha512-YyP+VfeaqAyFmXoTh3HChxOQMyjByRMsHU7kc5KOJkSlXudhMhQIALbYV7rHh/l8d2lX3VUQzprrcAgWdRuU8g==}
+
+  '@types/sinon@17.0.4':
+    resolution: {integrity: sha512-RHnIrhfPO3+tJT0s7cFaXGZvsL4bbR3/k7z3P312qMS4JaS2Tk+KiwiLx1S0rQ56ERj00u1/BtdyVd0FY+Pdew==}
+
+  '@types/sinonjs__fake-timers@15.0.1':
+    resolution: {integrity: sha512-Ko2tjWJq8oozHzHV+reuvS5KYIRAokHnGbDwGh/J64LntgpbuylF74ipEL24HCyRjf9FOlBiBHWBR1RlVKsI1w==}
 
   '@types/symlink-or-copy@1.2.2':
     resolution: {integrity: sha512-MQ1AnmTLOncwEf9IVU+B2e4Hchrku5N67NkgcAHW0p3sdzPe0FNMANxEm6OJUzPniEQGkeT3OROLlCwZJLWFZA==}
@@ -3251,6 +3567,13 @@ packages:
   ember-router-generator@2.0.0:
     resolution: {integrity: sha512-89oVHVJwmLDvGvAUWgS87KpBoRhy3aZ6U0Ql6HOmU4TrPkyaa8pM0W81wj9cIwjYprcQtN9EwzZMHnq46+oUyw==}
     engines: {node: 8.* || 10.* || >= 12}
+
+  ember-sinon-qunit@7.5.0:
+    resolution: {integrity: sha512-wSoRqBbiytUtDFIE6DLPDZFYhoS4FH+kgHhr707HJMF5tUYpKPIruBusF9kWezj/yOrJLyLqoWFoaAJ2aG2FQw==}
+    peerDependencies:
+      ember-source: '>=3.28.0'
+      qunit: ^2.0.0
+      sinon: '>=15.0.3'
 
   ember-source@7.5.0-beta.4:
     resolution: {integrity: sha512-mKFKz0LZJ6oPwo9D5uyqrNRjf2vZutgQWH3ko30hh9QOadHOXL1J87iC8rWRyz4y0ERItiID//iwh8e/g0ekdA==}
@@ -5106,6 +5429,9 @@ packages:
     resolution: {integrity: sha512-ydo9dHOcttfRxVWBglPk7jcBucsuva2zN+5SmUO5eXgUBlxFCZ9CwYEpF30ESzfKsckimVQE+GIbfsgM3mgSdQ==}
     engines: {node: '>= 20.19'}
 
+  sinon@21.1.2:
+    resolution: {integrity: sha512-FS6mN+/bx7e2ajpXkEmOcWB6xBzWiuNoAQT18/+a20SS4U7FSYl8Ms7N6VTUxN/1JAjkx7aXp+THMC8xdpp0gA==}
+
   socket.io-adapter@2.5.9:
     resolution: {integrity: sha512-SEuWaysGaqPiGApa6nvwVI5u/7k0U6em6XF4A4RbR8GY1kZUbNDAzw6v9HK/cZ0UQFcdayjLjBYxKjaB1/yPQw==}
 
@@ -5393,6 +5719,14 @@ packages:
 
   tslib@2.9.1:
     resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
+
+  type-detect@4.0.8:
+    resolution: {integrity: sha512-0fr/mIH1dlO+x7TlcMy+bIDqKPsw/70tVyeHW787goQjhmqaZe10uwLujubK9q9Lg6Fiho1KUKDYz0Z7k7g5/g==}
+    engines: {node: '>=4'}
+
+  type-detect@4.1.0:
+    resolution: {integrity: sha512-Acylog8/luQ8L7il+geoSxhEkazvkslg7PSNKOX59mbB9cOveP5aq9h74Y7YU8yDpJwetzQQrfIwtf4Wp4LKcw==}
+    engines: {node: '>=4'}
 
   type-fest@5.10.0:
     resolution: {integrity: sha512-NoSdpq/WEiAg5sjmBkmV/hfxv6HJH4NqPNrqjtSO5CwRmpsDfaf4begxW34KdJykH/l1yHtwBWQkCRdoXO8mPA==}
@@ -8050,6 +8384,19 @@ snapshots:
 
   '@sindresorhus/merge-streams@4.0.0': {}
 
+  '@sinonjs/commons@3.0.1':
+    dependencies:
+      type-detect: 4.0.8
+
+  '@sinonjs/fake-timers@15.5.0':
+    dependencies:
+      '@sinonjs/commons': 3.0.1
+
+  '@sinonjs/samsam@10.0.2':
+    dependencies:
+      '@sinonjs/commons': 3.0.1
+      type-detect: 4.1.0
+
   '@socket.io/component-emitter@3.1.2': {}
 
   '@tsdown/css@0.23.7(postcss@8.5.33)(sass-embedded@1.108.2)(sass@1.108.2)(tsdown@0.23.7)(yaml@2.9.1)':
@@ -8107,6 +8454,12 @@ snapshots:
     dependencies:
       '@types/glob': 8.1.0
       '@types/node': 26.6.10
+
+  '@types/sinon@17.0.4':
+    dependencies:
+      '@types/sinonjs__fake-timers': 15.0.1
+
+  '@types/sinonjs__fake-timers@15.0.1': {}
 
   '@types/symlink-or-copy@1.2.2': {}
 
@@ -9468,6 +9821,17 @@ snapshots:
       recast: 0.18.10
     transitivePeerDependencies:
       - supports-color
+
+  ember-sinon-qunit@7.5.0(@babel/core@8.1.3)(ember-source@7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1))(qunit@2.26.0)(sinon@21.1.2):
+    dependencies:
+      '@embroider/addon-shim': 1.11.0
+      '@types/sinon': 17.0.4
+      decorator-transforms: 2.4.0(@babel/core@8.1.3)
+      ember-source: 7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1)
+      qunit: 2.26.0
+      sinon: 21.1.2
+    transitivePeerDependencies:
+      - '@babel/core'
 
   ember-source@7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1):
     dependencies:
@@ -11444,6 +11808,13 @@ snapshots:
 
   simple-html-tokenizer@1.0.0: {}
 
+  sinon@21.1.2:
+    dependencies:
+      '@sinonjs/commons': 3.0.1
+      '@sinonjs/fake-timers': 15.5.0
+      '@sinonjs/samsam': 10.0.2
+      diff: 8.0.4
+
   socket.io-adapter@2.5.9(supports-color@8.1.1):
     dependencies:
       debug: 4.4.3(supports-color@8.1.1)
@@ -11835,6 +12206,10 @@ snapshots:
   tslib@1.14.1: {}
 
   tslib@2.9.1: {}
+
+  type-detect@4.0.8: {}
+
+  type-detect@4.1.0: {}
 
   type-fest@5.10.0:
     dependencies:

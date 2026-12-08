@@ -54,6 +54,52 @@ jobs:
       - name: "Demo: without host registration, every mount fails"
         run: pnpm demo:no-registration
 
+  suite:
+    # ember-engines' own tests and fixture engines, moved to v2, in a no-compat
+    # host and a compat host. The lockfile's ember-source is 7.5 beta, which
+    # fails three of the tests in v1's CI too, so that leg passes only when
+    # exactly those three fail.
+    name: ember-engines suite (Ember ${{ matrix.ember }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ember: 7.4.2
+            override: 7.4.2
+          - ember: 7.5 beta, from the lockfile
+            known-failures: suite/known-failures/ember-7.5-beta.txt
+    defaults:
+      run:
+        working-directory: spike/no-compat
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: spike/no-compat/package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: spike/no-compat/pnpm-lock.yaml
+      - name: Install
+        if: ${{ !matrix.override }}
+        run: pnpm install --frozen-lockfile
+      - name: Install with ember-source ${{ matrix.override }}
+        if: ${{ matrix.override }}
+        run: |
+          node scripts/use-ember.mjs ${{ matrix.override }}
+          pnpm install --no-frozen-lockfile
+      - name: Build runtime and fixture engines
+        id: build
+        run: pnpm build:suite
+      - name: No-compat host
+        run: node scripts/test-suite-host.mjs suite-host ${{ matrix.known-failures }}
+      - name: Compat host
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node scripts/test-suite-host.mjs suite-host-compat ${{ matrix.known-failures }}
+
   demo:
     name: Deploy the demo to GitHub Pages
     needs: test

@@ -19,6 +19,7 @@ lists each engine chunk as it loads.
 | `ui-kit/` | A v2 addon whose component looks up its service by name, as many design-system components do. |
 | `host/` | The no-compat app: Vite, Ember's built-in strict resolver, no initializers. |
 | `host-compat/` | A compat app (ember-cli + `@embroider/compat`) running the same engines, with v1 `ember-engines` also installed, the way an app looks mid-migration. |
+| `suite/` | ember-engines' own tests and fixture engines (`ember-blog`, `eager-blog`, `ember-chat`, `common-components`) moved to v2, run by the dummy app in a no-compat host (`suite/host`) and a compat host without v1 ember-engines (`suite/host-compat`). See [ember-engines' own suite](#ember-engines-own-suite). |
 
 ```sh
 pnpm install
@@ -28,6 +29,7 @@ pnpm --filter host-compat test    # the same suite, compat + v1 ember-engines
 pnpm --filter blog test           # blog in isolation, from source
 pnpm --filter host build && pnpm check:dist
 pnpm test:node                    # the host's dev server serves public-assets
+pnpm test:suite                   # ember-engines' own tests, both hosts
 pnpm demo:no-registration         # shows mounts failing without host registration
 pnpm --filter host start          # dev server; workspace engines served from src
 ```
@@ -75,6 +77,82 @@ server on Node 24 and 26.
 - Dev (manual, not in CI): `host` resolves workspace engines to `src` through
   a custom `workspace-source` export condition, enabled only for `vite serve`.
   Engine edits are served without a rebuild, and Sass edits hot-swap.
+
+## ember-engines' own suite
+
+`suite/` moves v1's fixture engines to v2 and runs 59 of ember-engines' 61
+tests against them in both hosts. Ported tests are unchanged wherever v2 allows.
+On ember-source 7.4.2, both hosts pass everything but the one test v1 also skips
+before 7.5. On 7.5.0-beta.4, both fail the same three tests v1 fails there, for
+the same upstream reasons: the Route Manager renders early
+(emberjs/ember.js#21862, #21864), and `currentRouteInfos` is read before routing
+starts (#21849, fixed on canary). CI runs both. On beta,
+`scripts/test-suite-host.mjs` passes only if exactly the tests in
+`suite/known-failures/ember-7.5-beta.txt` fail, so a new failure, or one of
+those three starting to pass, turns it red. v1's own beta scenario is red for
+the same three.
+
+The engines' templates, components, controllers, routes and services are
+unchanged: loose-mode `.hbs`, `Route.extend`, RSVP, initializers. The one
+exception is ember-blog's `link-to-external.js`, which re-exports the runtime's
+component instead of v1's. What else changed:
+
+- `engine.js` extends the runtime's `Engine`. It lists its modules with
+  `import.meta.glob` instead of setting `Resolver` and `modulePrefix`, and it
+  sets `engineName`. It imports template-only components by name, since they
+  have no `.js` to glob. `loadInitializers()` becomes explicit `initializer()`
+  and `instanceInitializer()` calls, because the strict resolver doesn't look
+  for initializers.
+- `routes.js` is a plain function instead of `buildRoutes()`.
+- `package.json` has v2 metadata (`lazy-engine`, `implicit-modules`) and
+  exports, and the packages build with rollup + addon-dev (`addon.hbs()` and the
+  colocation plugin). ember-resolver, ember-load-initializers and
+  ember-engines-router-service go, and so does ember-blog's dependency on
+  common-components, which it never used.
+- v1 merged some components in through `app/` trees. Those are now re-exported
+  in the engine: common-components' `SpanishGreeting` in ember-chat, as
+  ember-blog already did for `LinkToExternal`.
+
+The dummy app becomes `suite/host`, with its templates, controllers, routes,
+services and components unchanged. `app.js` lists its modules and engines like
+`host/` does, so `resolver.js` and `loadInitializers()` go, the config moves to
+`app/config/environment.js`, and Vite's `index.html` replaces ember-cli's. It
+gains a `LinkToExternal` re-export, which v1 merged in from ember-engines'
+`app/` tree. `suite/host-compat` runs the same app and tests through
+`@embroider/compat` with ember-resolver; `scripts/sync-suite-host-compat.mjs`
+copies them over and tags its test modules "(compat host)".
+
+Compat needs one more thing, from its static template resolution: the engines
+export `./*`. Compat resolves a v2 engine's loose-mode component invocations
+inside the engine package, probing paths such as
+`ember-blog/templates/components/hello-name`. For a path the package doesn't
+export, resolve.exports throws, in Embroider and in Vite, instead of reporting
+not found, so the build fails. Engines written in `.gjs` don't hit this.
+
+Of the 59 tests, 43 are unchanged or only import `setupEngine` from
+`ember-engines-runtime/test-support`, which loads a lazy engine in either host.
+Those 43 include all of routable-engine-demo: router `reopen`, `importSync` of
+the initializers, loading and error substates, multi-mount and
+`resetNamespace`. Sixteen changed:
+
+- The seven `@classiconly` lazy-engine tests stubbed ember-asset-loader.
+  `tests/helpers/engine-loads.js` wraps each lazy engine's loader instead: the
+  strict resolver's in the no-compat host, compat's bundle in the compat host.
+  Each check of three asset URLs becomes a check of which engines loaded, and a
+  failed load rejects with the test's error, not `BundleLoadError`. With
+  ember-blog made eager, all seven fail.
+- The five `EngineInstance` unit tests build their app with `modules` and the
+  runtime's `Engine`. v1 deprecated an engine taking the host's `router`
+  service. v2 allows it, so that test now checks the engine gets the host's.
+- The four `link-to-external` tests bound `home` on the app instance, which v2
+  doesn't patch. The two unit tests render in ember-blog with `setupEngine`,
+  where the host binds `home` to the same route. The two that render a
+  component stay in the app, where that component lives, and link to
+  `application`, where `home` pointed. v2's `<LinkToExternal>` is a Glimmer
+  component, so the curly form passes `route` by name.
+
+Two are gone: the deprecation test for `engineResolverFor()` and the test for
+the `engines` initializer. v2 has neither.
 
 ## The engine base class
 
