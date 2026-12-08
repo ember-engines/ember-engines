@@ -86,6 +86,41 @@ the rest on Node 24 and 26 with the beta.
   a custom `workspace-source` export condition, enabled only for `vite serve`.
   Engine edits are served without a rebuild, and Sass edits hot-swap.
 
+## Not covered yet
+
+Missing, and needed before a release:
+
+- Public API. The runtime uses four private Ember APIs. The base class calls
+  `Engine#ensureInitializers()` and passes `base` to `EngineInstance.create()`,
+  as Ember's own `buildInstance` does. The router service and
+  `<LinkToExternal>` read an engine instance's `mountPoint`. test-support calls
+  `buildChildEngineInstance()`. Each needs a public replacement, or a promise
+  from Ember that it won't change.
+- Types. The runtime is JavaScript and ships no declarations.
+- `<LinkToExternal>` doesn't implement `@disabled`, `@activeClass`, the loading
+  and transitioning classes, or `@preventDefault`.
+- Lazy routeless engines. A routeless engine loads with the host (see
+  [Engine types](#engine-types)). v1 apps get lazy ones from ember-lazy-mount,
+  which ember-engines/ember-engines#887 would bring into ember-engines. In v2,
+  a component could call the engine's loader before it renders `{{mount}}`.
+- A migration guide or codemod. The closest are `classic/` next to the v2
+  engines and the suite port's list of changes below.
+
+Not tried, so they may or may not work:
+
+- FastBoot. Neither host renders on the server.
+- Builds without Vite: classic ember-cli with ember-auto-import, and
+  `@embroider/webpack`.
+- Nesting across versions. `classic` is mounted next to the v2 engines, not
+  inside one or around one.
+- In-repo engines (`lib/`). Every engine here is a workspace package.
+- `{{mount}}` with a `model`.
+- An addon that two engines use ending up once, in a shared chunk.
+  `check:dist` checks each engine's own chunk, not what they share.
+
+Ember before 7.2 isn't a goal. v1 supports 3.28 and later, so apps in between
+stay on v1 until they upgrade.
+
 ## ember-engines' own suite
 
 `suite/` moves v1's fixture engines to v2 and runs 59 of ember-engines' 61
@@ -208,9 +243,8 @@ the `engines` initializer. v2 has neither.
 as a host route, like v1: in the host, so a design-system link shared by host
 and engines renders in both, and in a routeless engine, whose `externalRoutes`
 it therefore ignores, also like v1. Before the first transition, a route that
-needs params gives no URL, as Ember's routing service does for `<LinkTo>`. It doesn't implement
-`@disabled`, `@activeClass`, the loading and transitioning classes, or
-`@preventDefault`.
+needs params gives no URL, as Ember's routing service does for `<LinkTo>`. What
+it doesn't implement is under [Not covered yet](#not-covered-yet).
 
 ## Testing an engine
 
