@@ -36,7 +36,8 @@ pnpm --filter host start          # dev server; workspace engines served from sr
 ```
 
 CI (`.github/workflows/spike-no-compat.yml`) runs all of these except the dev
-server on Node 24 and 26.
+server: the suite on Node 24 with ember-source 7.4.2 and the 7.5 beta, the
+rest on Node 24 and 26 with the beta.
 
 ## What it shows
 
@@ -182,14 +183,14 @@ the `engines` initializer. v2 has neither.
 - A host shares its WarpDrive store under its own name, `services: ['store']`,
   because code in the engine injects it as `store`. The store belongs to the
   host: legacy WarpDrive resolves `Model` classes through the store's owner,
-  so models defined in an engine aren't found. We plan to deprecate relying on
-  that; with schemas, an engine registers its own on the shared store.
+  so models defined in an engine aren't found. With schemas that goes away: an
+  engine registers its own on the shared store.
 - Its `buildInstance` calls `ensureInitializers()` first, as Ember's does, so
   an engine's initializers still run. The call goes away with initializers.
 - A missing service or external route throws, in production too. v1 asserted,
   so a production build failed later and further from the cause. Everything is
-  checked before anything is registered, and a failed boot is final, as
-  Ember's own boot promise is.
+  checked before anything is registered. A failed boot is final: later calls
+  to `boot()` throw the same error, as Ember's boot promise stays rejected.
 - It registers the engine's `service:router` when the instance boots, unless
   the engine ships its own or takes the host's through
   `dependencies.services`. That's ember-engines-router-service's API folded
@@ -276,7 +277,8 @@ the registry would cache the loader as the engine.
   (`widget/src/templates/application.gjs`), which needs Ember 7.5
   (emberjs/ember.js#21807). Before that, `{{mount}}` called it as a template
   factory, so it had to be a `precompileTemplate()`. That's why `widget`
-  requires `ember-source >= 7.5.0-beta.4`, while the other engines work from 7.2.
+  requires `ember-source >= 7.5.0-beta.4`. The other engines should work from
+  7.2, the runtime's floor, but CI only runs 7.4.2 (the suite) and the beta.
 - Laziness is static. v1 apps often turned lazy loading off in development
   (`lazyLoading.enabled = EMBER_ENV !== 'development'` in the engine's
   `index.js`). `lazy-engine` is package metadata, so an engine is lazy, or
