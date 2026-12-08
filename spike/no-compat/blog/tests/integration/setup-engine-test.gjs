@@ -45,12 +45,14 @@ module('Integration | setupEngine', function (hooks) {
       loads++;
       return load();
     };
-    this.owner.lookup('resolver:current').addModules({ './engines/comments': undefined });
+    let resolver = this.owner.lookup('resolver:current');
+    resolver.addModules({ './engines/comments': undefined });
 
     try {
       let comments = await loadEngine('comments');
 
       assert.strictEqual(loads, 1);
+      assert.ok(resolver.resolve('engine:comments'), 'the loaded engine is in the resolver');
       assert.strictEqual(comments.mountPoint, 'comments');
       assert.strictEqual(comments.lookup('service:session'), this.owner.lookup('service:session'));
     } finally {
