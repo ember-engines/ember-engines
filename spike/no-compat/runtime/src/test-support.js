@@ -29,8 +29,7 @@ export function setupEngine(hooks, engineName) {
 export async function loadEngine(engineName) {
   let { owner } = getContext();
 
-  // Before any registry lookup: the registry would cache a lazy engine's
-  // loader as the engine.
+  // Before any registry lookup, which would remember the engine as missing.
   await loadLazyEngine(owner, engineName);
 
   let engine = owner.buildChildEngineInstance(engineName, {
@@ -45,20 +44,15 @@ export async function loadEngine(engineName) {
   return engine;
 }
 
-// What @embroider/router does when a lazy engine's route is first entered.
-// Without compat, a lazy engine is registered as a loader, `() => import(...)`,
-// until then; an Engine class always has a prototype, and a loader doesn't.
-// With compat, it isn't registered at all until one of compat's bundles loads.
+// What @embroider/router does when a lazy engine's route is first entered: a
+// lazy engine isn't registered until its bundle, from
+// `globalThis._embroiderEngineBundles_`, loads. `virtual:ember-engines` adds
+// those bundles without compat, compat's own modules with it.
 async function loadLazyEngine(owner, engineName) {
   let resolver = owner.lookup('resolver:current');
-  let found = resolver.resolve(`engine:${engineName}`);
+  if (resolver.resolve(`engine:${engineName}`)) return;
 
-  if (typeof found === 'function' && !('prototype' in found)) {
-    resolver.addModules({ [`./engines/${engineName}`]: await found() });
-    return;
-  }
-
-  let bundle = found ? undefined : globalThis._embroiderEngineBundles_?.find((b) => b.names.includes(engineName));
+  let bundle = globalThis._embroiderEngineBundles_?.find((b) => b.names.includes(engineName));
   if (bundle) {
     let { default: modules } = await bundle.load();
     resolver.addModules(modules);

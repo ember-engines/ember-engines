@@ -12,8 +12,9 @@ export default class App extends Application {
       eager: true,
     }),
     './services/ui-intl': UiIntl,
-    // Every engine and its route map, nested ones included. Lazy engines are
-    // loaders until their first visit.
+    // Every route map and eager engine, nested ones included. Lazy engines
+    // aren't here until their first visit: `virtual:ember-engines` lists them
+    // in `_embroiderEngineBundles_`, where @embroider/router finds them.
     ...engineModules,
   };
 

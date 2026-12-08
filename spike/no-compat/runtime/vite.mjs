@@ -7,10 +7,12 @@
 //   import { modules } from 'virtual:ember-engines';
 //   class App extends Application { modules = { ...appModules, ...modules }; }
 //
-// `modules` holds every routable engine's route map and every engine, keyed
-// for Ember's strict resolver: an eager engine (routable or routeless) as its
-// module, a lazy one as a loader, `() => import(...)`, which @embroider/router
-// calls when one of its routes is first entered.
+// `modules` holds every routable engine's route map and every eager engine
+// (routable or routeless), keyed for Ember's strict resolver. Lazy engines go
+// in `globalThis._embroiderEngineBundles_` instead, in the shape compat emits:
+// `{ names, load }`, where `load()` imports the engine and resolves to the
+// modules to add. @embroider/router reads that global when one of a lazy
+// engine's routes is first entered, so `modules` only holds loaded modules.
 // Engines are found by keyword (`ember-engine`) anywhere in the app's addon
 // graph. That includes engines that only another engine depends on, because
 // Ember's router builds every routable engine instance from the root owner.
@@ -132,6 +134,7 @@ export function engines({ root = process.cwd(), disabled = false } = {}) {
 
       let imports = [];
       let modules = [];
+      let bundles = [];
 
       for (let [i, engine] of found.entries()) {
         let importer = join(engine.from, 'package.json');
@@ -157,7 +160,9 @@ export function engines({ root = process.cwd(), disabled = false } = {}) {
 
         let key = JSON.stringify(`./engines/${engine.name}`);
         if (engine.lazy) {
-          modules.push(`  ${key}: () => import(${JSON.stringify(entry.id)}),`);
+          bundles.push(
+            `  { names: [${JSON.stringify(engine.name)}], load: async () => ({ default: { ${key}: await import(${JSON.stringify(entry.id)}) } }) },`,
+          );
         } else {
           imports.push(`import * as engine${i} from ${JSON.stringify(entry.id)};`);
           modules.push(`  ${key}: engine${i},`);
@@ -167,6 +172,7 @@ export function engines({ root = process.cwd(), disabled = false } = {}) {
       return [
         ...imports,
         '',
+        ...(bundles.length ? [`(globalThis._embroiderEngineBundles_ ??= []).push(\n${bundles.join('\n')}\n);`, ''] : []),
         `export const engines = ${JSON.stringify(found.map(({ name, lazy }) => ({ name, lazy })))};`,
         '',
         `export const modules = {\n${modules.join('\n')}\n};`,

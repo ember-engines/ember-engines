@@ -37,19 +37,24 @@ module('Integration | setupEngine', function (hooks) {
 
   test('loadEngine loads a lazy engine first', async function (assert) {
     // The resolver outlives each test, and an earlier test may have loaded
-    // comments already, so register it as a loader again.
+    // comments already, so take it out again and count its bundle's loads.
+    let bundle = globalThis._embroiderEngineBundles_.find((b) => b.names.includes('comments'));
+    let { load } = bundle;
     let loads = 0;
-    this.owner.lookup('resolver:current').addModules({
-      './engines/comments': () => {
-        loads++;
-        return import('comments/engine');
-      },
-    });
+    bundle.load = () => {
+      loads++;
+      return load();
+    };
+    this.owner.lookup('resolver:current').addModules({ './engines/comments': undefined });
 
-    let comments = await loadEngine('comments');
+    try {
+      let comments = await loadEngine('comments');
 
-    assert.strictEqual(loads, 1);
-    assert.strictEqual(comments.mountPoint, 'comments');
-    assert.strictEqual(comments.lookup('service:session'), this.owner.lookup('service:session'));
+      assert.strictEqual(loads, 1);
+      assert.strictEqual(comments.mountPoint, 'comments');
+      assert.strictEqual(comments.lookup('service:session'), this.owner.lookup('service:session'));
+    } finally {
+      bundle.load = load;
+    }
   });
 });

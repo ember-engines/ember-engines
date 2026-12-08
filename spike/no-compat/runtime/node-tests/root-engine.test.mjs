@@ -72,7 +72,7 @@ test('an app is not an engine', (t) => {
   assert.deepEqual(discoverEngines(root), []);
 });
 
-test('a lazy engine is a loader until its first visit, with its route map eager', async (t) => {
+test('a lazy engine is a bundle until its first visit, with its route map eager', async (t) => {
   let root = engineRoot({ name: 'my-app', dependencies: { 'my-blog': '*' } });
   t.after(() => rmSync(root, { recursive: true }));
   let blog = join(root, 'node_modules', 'my-blog');
@@ -91,5 +91,9 @@ test('a lazy engine is a loader until its first visit, with its route map eager'
   assert.match(source, /^import routes0 from /m);
   assert.doesNotMatch(source, /import \* as engine0/);
   let entry = JSON.stringify(join(root, 'my-blog/engine.js'));
-  assert.ok(source.includes(`"./engines/my-blog": () => import(${entry}),`), source);
+  assert.doesNotMatch(source.slice(source.indexOf('export const modules')), /"\.\/engines\/my-blog"/);
+  assert.ok(
+    source.includes(`{ names: ["my-blog"], load: async () => ({ default: { "./engines/my-blog": await import(${entry}) } }) },`),
+    source,
+  );
 });
