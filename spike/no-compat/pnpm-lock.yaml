@@ -273,6 +273,31 @@ importers:
         specifier: ^8.3.8
         version: 8.3.8(@types/node@26.6.10)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1)
 
+  classic:
+    dependencies:
+      ember-cli-babel:
+        specifier: ^8.2.0
+        version: 8.3.2(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1)
+      ember-cli-htmlbars:
+        specifier: ^7.0.1
+        version: 7.0.1(@babel/core@7.29.13(supports-color@8.1.1))(ember-source@7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1))(supports-color@8.1.1)
+      ember-engines:
+        specifier: ^0.13.1
+        version: 0.13.1(ember-source@7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1))(supports-color@8.1.1)
+      ember-load-initializers:
+        specifier: ^3.0.1
+        version: 3.0.1(ember-source@7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1))
+      ember-resolver:
+        specifier: ^13.3.0
+        version: 13.3.0
+    devDependencies:
+      '@babel/core':
+        specifier: ^7.28.5
+        version: 7.29.13(supports-color@8.1.1)
+      ember-source:
+        specifier: ~7.5.0-beta.4
+        version: 7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1)
+
   comments:
     dependencies:
       '@embroider/addon-shim':
@@ -429,6 +454,9 @@ importers:
       blog:
         specifier: workspace:*
         version: link:../blog
+      classic:
+        specifier: workspace:*
+        version: link:../classic
       decorator-transforms:
         specifier: ^2.4.0
         version: 2.4.0(@babel/core@8.1.3)

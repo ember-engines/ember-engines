@@ -18,14 +18,15 @@ lists each engine chunk as it loads.
 | `widget/` | A v2 routeless engine, rendered with `{{mount "widget"}}`. |
 | `ui-kit/` | A v2 addon whose component looks up its service by name, as many design-system components do. |
 | `host/` | The no-compat app: Vite, Ember's built-in strict resolver, no initializers. |
-| `host-compat/` | A compat app (ember-cli + `@embroider/compat`) running the same engines, with v1 `ember-engines` also installed, the way an app looks mid-migration. |
+| `host-compat/` | A compat app (ember-cli + `@embroider/compat`) running the same engines, with v1 `ember-engines` installed and a v1 engine (`classic`) mounted next to the v2 ones, the way an app looks mid-migration. |
+| `classic/` | A v1 lazy engine as most apps have them today: a classic addon with loose-mode `.hbs`, `buildRoutes` and `loadInitializers`. Only `host-compat` mounts it. |
 | `suite/` | ember-engines' own tests and fixture engines (`ember-blog`, `eager-blog`, `ember-chat`, `common-components`) moved to v2, run by the dummy app in a no-compat host (`suite/host`) and a compat host without v1 ember-engines (`suite/host-compat`). See [ember-engines' own suite](#ember-engines-own-suite). |
 
 ```sh
 pnpm install
 pnpm build:addons
 pnpm --filter host test           # the acceptance suite, no compat
-pnpm --filter host-compat test    # the same suite, compat + v1 ember-engines
+pnpm --filter host-compat test    # the same suite plus a v1 engine, compat
 pnpm --filter blog test           # blog in isolation, from source
 pnpm --filter host build && pnpm check:dist
 pnpm test:node                    # the host's dev server serves public-assets
@@ -61,6 +62,12 @@ server on Node 24 and 26.
   - contract failures (a missing service or external route), which leave
     nothing registered and are final;
   - an engine's route listeners going away with the engine.
+- `host-compat` also mounts `classic`, a v1 lazy engine, next to the v2 ones.
+  Four more tests (`host-compat/tests/acceptance/mixed-engines-test.js`) check
+  that it loads lazily, that it and the v2 engines share the host's service
+  instance, and that it links into a v2 engine and back through external
+  routes. So an app can move one engine at a time, and drop compat once the
+  last v1 engine is gone.
 - `blog`'s isolation app passes 17/17, from source against a fake host. Four
   cover `setupEngine` and ten the engine's router service.
 - `check:dist` asserts the build output:

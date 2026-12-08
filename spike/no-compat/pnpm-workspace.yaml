@@ -7,6 +7,8 @@ packages:
   - widget
   - host
   - host-compat
+  # A v1 engine, mounted next to the v2 ones in host-compat.
+  - classic
   # The ember-engines test suite and its fixture engines, ported to v2.
   - suite/*
 

@@ -26,6 +26,10 @@ export default class App extends Application {
     },
     shop: { dependencies: { services: ['session'] } },
     widget: { dependencies: { services: ['session'] } },
+    // A v1 engine, configured the same way.
+    classic: {
+      dependencies: { services: ['session'], externalRoutes: { home: 'index', blog: 'blog' } },
+    },
   };
 }
 
