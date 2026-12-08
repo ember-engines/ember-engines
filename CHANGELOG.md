@@ -1,5 +1,29 @@
 # Changelog
 
+## Release (2026-12-07)
+
+* ember-engines 0.14.0 (major)
+
+#### :boom: Breaking Change
+* `ember-engines`
+  * [#927](https://github.com/ember-engines/ember-engines/pull/927) Move to ember-cli-htmlbars 7 ([@aklkv](https://github.com/aklkv))
+
+#### :rocket: Enhancement
+* `ember-engines`
+  * [#925](https://github.com/ember-engines/ember-engines/pull/925) Keep Ember 7.5's route lookup when loading lazy engines ([@aklkv](https://github.com/aklkv))
+
+#### :bug: Bug Fix
+* `ember-engines`
+  * [#919](https://github.com/ember-engines/ember-engines/pull/919) Document Vite/Embroider engine setup and hint at duplicate ember-source ([@villander](https://github.com/villander))
+
+#### :house: Internal
+* `ember-engines`
+  * [#926](https://github.com/ember-engines/ember-engines/pull/926) Fix the Ember 7 try scenarios ([@aklkv](https://github.com/aklkv))
+
+#### Committers: 2
+- Alexey Kulakov ([@aklkv](https://github.com/aklkv))
+- Michael Villander ([@villander](https://github.com/villander))
+
 ## Release (2026-02-24)
 
 * ember-engines 0.13.1 (patch)

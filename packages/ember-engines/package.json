@@ -1,6 +1,6 @@
 {
   "name": "ember-engines",
-  "version": "0.13.1",
+  "version": "0.14.0",
   "description": "Composable applications for ambitious user experiences",
   "homepage": "https://ember-engines.netlify.app",
   "directories": {
@@ -58,7 +58,7 @@
     "concurrently": "^8.2.2",
     "decorator-transforms": "^2.3.0",
     "eager-blog": "workspace:*",
-    "ember-auto-import": "^2.11.2",
+    "ember-auto-import": "^2.13.1",
     "ember-blog": "workspace:*",
     "ember-chat": "workspace:*",
     "ember-cli": "~6.8.0",
@@ -117,9 +117,9 @@
     "broccoli-funnel": "^3.0.8",
     "broccoli-merge-trees": "^4.2.0",
     "calculate-cache-key-for-tree": "^2.0.0",
-    "ember-asset-loader": "^1.0.0",
+    "ember-asset-loader": "^2.0.0",
     "ember-cli-babel": "^8.2.0",
-    "ember-cli-htmlbars": "^6.3.0",
+    "ember-cli-htmlbars": "^7.0.1",
     "ember-cli-preprocess-registry": "^5.0.1",
     "ember-cli-string-utils": "^1.1.0",
     "ember-cli-version-checker": "^5.1.2",
@@ -135,7 +135,7 @@
     }
   },
   "engines": {
-    "node": "16.* || 18.* || >= 20"
+    "node": ">= 20"
   },
   "ember": {
     "edition": "octane"
@@ -150,5 +150,10 @@
   },
   "prettier": {
     "singleQuote": true
+  },
+  "dependenciesMeta": {
+    "ember-blog": {
+      "injected": true
+    }
   }
 }

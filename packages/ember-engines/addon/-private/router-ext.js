@@ -61,14 +61,41 @@ Router.reopen({
   setupRouter() {
     let isSetup = this._super(...arguments);
     if (newSetup) {
-      // This method used to be called `getHandler` and it is going to be called `getRoute`.
-      if (this._routerMicrolib.getRoute !== undefined) {
-        this._routerMicrolib.getRoute = this._handlerResolver();
-      } else if (this._routerMicrolib.getHandler !== undefined) {
-        this._routerMicrolib.getHandler = this._handlerResolver();
+      let microLib = this._routerMicrolib;
+      if (typeof this.getRoute === 'function') {
+        // From Ember 7.5, router_js expects `getRoute` to return a route manager
+        // and bucket, which Ember's own `getRoute` builds, engine routes included.
+        // Keep it and only load lazy engines in front of it. Wrap it only when
+        // `setupRouter` has just built router_js, so later calls don't wrap it again.
+        if (isSetup) {
+          microLib.getRoute = this._lazyEngineResolver(
+            microLib.getRoute.bind(microLib),
+          );
+        }
+      } else if (microLib.getRoute !== undefined) {
+        // This method used to be called `getHandler` and it is going to be called `getRoute`.
+        microLib.getRoute = this._handlerResolver();
+      } else if (microLib.getHandler !== undefined) {
+        microLib.getHandler = this._handlerResolver();
       }
     }
     return isSetup;
+  },
+
+  _lazyEngineResolver(getRoute) {
+    let seen = this._seenHandlers;
+    return (name) => {
+      let engineInfo = this._engineInfoByRoute[name];
+      if (engineInfo && !this._getEngineInstance(engineInfo)) {
+        return this._loadEngineInstance(engineInfo).then(() => {
+          seen[name] = true;
+          return getRoute(name);
+        });
+      }
+
+      seen[name] = true;
+      return getRoute(name);
+    };
   },
 
   _handlerResolver() {
