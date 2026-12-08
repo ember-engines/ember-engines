@@ -1,0 +1,6 @@
+# ember-source 7.5 beta fails these in v1 ember-engines' CI too:
+# - the first two: the Route Manager renders early (emberjs/ember.js#21862, #21864)
+# - the third: currentRouteInfos is read before routing starts (#21849, on canary)
+Acceptance | lazy routable engine: it should pause to load JS and CSS assets if previous deep link into a lazy Engine has failed
+Acceptance | lazy routable engine: it should bubble the bundle error to the application
+Integration | setupEngine > setupEngineTest: it exists

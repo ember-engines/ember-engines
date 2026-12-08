@@ -1,0 +1,17 @@
+dist-tests/
+dist-tsdown/
+# generated from host/tests by scripts/sync-compat-suite.mjs
+host-compat/tests/acceptance/engines-test.js
+host-compat/tests/integration/engine-runtime-test.js
+# The repo ignores .env*, but each app's .env.development holds no secrets and
+# sets NODE_ENV=development, which `vite build --mode development` leaves at
+# production. Without it, @embroider/macros sees a production build: test
+# waiters are no-ops and Ember's asserts are stripped in tests.
+!.env.development
+# generated from suite/host by scripts/sync-suite-host-compat.mjs
+suite/host-compat/app/*
+!suite/host-compat/app/app.js
+!suite/host-compat/app/config/
+suite/host-compat/tests/*
+!suite/host-compat/tests/index.html
+!suite/host-compat/tests/test-helper.js

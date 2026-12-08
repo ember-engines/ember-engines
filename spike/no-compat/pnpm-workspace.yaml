@@ -1,0 +1,19 @@
+packages:
+  - runtime
+  - ui-kit
+  - comments
+  - blog
+  - shop
+  - widget
+  - host
+  - host-compat
+  # A v1 engine, mounted next to the v2 ones in host-compat.
+  - classic
+  # The ember-engines test suite and its fixture engines, ported to v2.
+  - suite/*
+
+# Neither build script is needed: sass-embedded only uses the watcher for --watch,
+# and core-js 2 (via v1 ember-engines) only prints a banner.
+allowBuilds:
+  "@parcel/watcher": false
+  core-js: false
