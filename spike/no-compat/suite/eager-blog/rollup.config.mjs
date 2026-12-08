@@ -7,9 +7,8 @@ const addon = new Addon({ srcDir: 'src', destDir: 'dist' });
 export default {
   output: addon.output(),
   plugins: [
-    // engine.js imports the rest, route templates included. Listed here, a
-    // standalone .hbs would also be emitted as a template-only component.
-    addon.publicEntrypoints(['engine.js', 'routes.js'], { exclude: ['templates/**'] }),
+    // engine.js imports the rest.
+    addon.publicEntrypoints(['engine.js', 'routes.js']),
     addon.importMetaGlob(),
     addon.dependencies(),
     babel({
@@ -17,7 +16,7 @@ export default {
       babelHelpers: 'bundled',
       configFile: fileURLToPath(new URL('./babel.publish.config.cjs', import.meta.url)),
     }),
-    addon.hbs(),
+    addon.gjs(),
     addon.keepAssets(['**/*.css']),
     addon.clean(),
   ],

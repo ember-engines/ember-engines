@@ -1,13 +1,11 @@
-import Service from '@ember/service';
-import * as emberService from '@ember/service';
-const service = emberService.service ?? emberService.inject;
+import Service, { service } from '@ember/service';
 
 export default class ExampleService extends Service {
   @service dataStore;
 
-  init() {
-    super.init(...arguments);
-    // The store is provided by the containing application, so it's a convenient rendezvous point for our tests to be able to observe this instance.
+  constructor(owner) {
+    super(owner);
+    // The host provides the store, so the tests can find this instance on it.
     this.dataStore.__exampleServiceForTesting = this;
   }
 }

@@ -92,26 +92,31 @@ starts (#21849, fixed on canary). CI runs both. On beta,
 those three starting to pass, turns it red. v1's own beta scenario is red for
 the same three.
 
-The engines' templates, components, controllers, routes and services are
-unchanged: loose-mode `.hbs`, `Route.extend`, RSVP, initializers. The one
-exception is ember-blog's `link-to-external.js`, which re-exports the runtime's
-component instead of v1's. What else changed:
+The engines do what v1's did, in today's idioms: components and route
+templates are `.gjs` with explicit imports, route templates read `@model` and
+`@controller`, and the JS uses native promises instead of RSVP, tracked
+properties instead of `set()`, and arrow functions instead of `@action`. The
+initializers stay because tests check that they run. The controllers keep the
+state and actions their route templates use, which also covers the test that
+calls `transitionToExternal` from an engine's controller. One template isn't
+`.gjs`: before Ember 7.5, `{{mount}}` needs a routeless engine's application
+template to be a template, not a component (emberjs/ember.js#21807), so
+ember-chat's is a strict-mode `precompileTemplate()` until 7.5 is the oldest
+supported version. What else changed:
 
 - `engine.js` extends the runtime's `Engine`. It lists its modules with
   `import.meta.glob` instead of setting `Resolver` and `modulePrefix`, and it
-  sets `engineName`. It imports template-only components by name, since they
-  have no `.js` to glob. `loadInitializers()` becomes explicit `initializer()`
-  and `instanceInitializer()` calls, because the strict resolver doesn't look
-  for initializers.
+  sets `engineName`. `loadInitializers()` becomes explicit `initializer()` and
+  `instanceInitializer()` calls, because the strict resolver doesn't look for
+  initializers.
 - `routes.js` is a plain function instead of `buildRoutes()`.
 - `package.json` has v2 metadata (`lazy-engine`, `implicit-modules`) and
-  exports, and the packages build with rollup + addon-dev (`addon.hbs()` and the
-  colocation plugin). ember-resolver, ember-load-initializers and
-  ember-engines-router-service go, and so does ember-blog's dependency on
-  common-components, which it never used.
-- v1 merged some components in through `app/` trees. Those are now re-exported
-  in the engine: common-components' `SpanishGreeting` in ember-chat, as
-  ember-blog already did for `LinkToExternal`.
+  exports, and the packages build with rollup + addon-dev. ember-resolver,
+  ember-load-initializers and ember-engines-router-service go, and so does
+  ember-blog's dependency on common-components, which it never used.
+- v1 merged some components in through `app/` trees. ember-chat's template now
+  imports common-components' `SpanishGreeting`, and ember-blog re-exports the
+  runtime's `LinkToExternal` for the tests that look it up by name.
 
 The dummy app becomes `suite/host`, with its templates, controllers, routes,
 services and components unchanged. `app.js` lists its modules and engines like
@@ -122,12 +127,11 @@ gains a `LinkToExternal` re-export, which v1 merged in from ember-engines'
 `@embroider/compat` with ember-resolver; `scripts/sync-suite-host-compat.mjs`
 copies them over and tags its test modules "(compat host)".
 
-Compat needs one more thing, from its static template resolution: the engines
-export `./*`. Compat resolves a v2 engine's loose-mode component invocations
-inside the engine package, probing paths such as
-`ember-blog/templates/components/hello-name`. For a path the package doesn't
-export, resolve.exports throws, in Embroider and in Vite, instead of reporting
-not found, so the build fails. Engines written in `.gjs` don't hit this.
+The first version of this port kept v1's loose-mode `.hbs`. That works in both
+hosts, but compat also needed the engines to export `./*`: it resolves a v2
+engine's loose-mode invocations inside the engine package, probing paths such
+as `ember-blog/templates/components/hello-name`, and fails the build on any
+path the package doesn't export. embroider-build/embroider#2881 would fix that.
 
 Of the 59 tests, 43 are unchanged or only import `setupEngine` from
 `ember-engines-runtime/test-support`, which loads a lazy engine in either host.

@@ -12,10 +12,10 @@
     "./engine.js": "./dist/engine.js",
     "./routes": "./dist/routes.js",
     "./routes.js": "./dist/routes.js",
+    "./components/*": "./dist/components/*.js",
     "./initializers/*": "./dist/initializers/*.js",
     "./instance-initializers/*": "./dist/instance-initializers/*.js",
-    "./addon-main.js": "./addon-main.cjs",
-    "./*": "./dist/*.js"
+    "./addon-main.js": "./addon-main.cjs"
   },
   "files": [
     "addon-main.cjs",

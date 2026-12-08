@@ -1,17 +1,13 @@
-import * as emberService from '@ember/service';
-const service = emberService.service ?? emberService.inject;
 import Route from '@ember/routing/route';
+import { service } from '@ember/service';
 
-export default class EmberBlogApplicationRoute extends Route {
+export default class ApplicationRoute extends Route {
   @service exampleService;
 
   model() {
-    // cause a service to be instantiated, so that our tests can
-    // confirm that it gets cleaned up
+    // Instantiates the service, so the tests can check it gets cleaned up.
     this.exampleService;
 
-    return {
-      name: 'Derek Zoolander',
-    };
+    return { name: 'Derek Zoolander' };
   }
 }

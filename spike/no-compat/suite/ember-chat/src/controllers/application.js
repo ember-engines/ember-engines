@@ -1,15 +1,16 @@
-import * as emberService from '@ember/service';
-const service = emberService.service ?? emberService.inject;
 import Controller from '@ember/controller';
+import { service } from '@ember/service';
 
 let count = 0;
 
-export default class EmberChatApplicationController extends Controller {
-  name = `ember-chat-${++count}`;
+export default class ApplicationController extends Controller {
   @service exampleService;
 
-  constructor() {
-    super(...arguments);
+  name = `ember-chat-${++count}`;
+
+  constructor(owner) {
+    super(owner);
+    // Instantiates the service, so the tests can check it gets cleaned up.
     this.exampleService;
   }
 }

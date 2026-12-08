@@ -7,11 +7,9 @@ const addon = new Addon({ srcDir: 'src', destDir: 'dist' });
 export default {
   output: addon.output(),
   plugins: [
-    // Components are public because compat resolves the engine's loose-mode
-    // templates to them at build time. Route templates aren't: listed, each
-    // would also be emitted as a template-only component.
-    // The initializers are public only because the tests import them.
-    addon.publicEntrypoints(['engine.js', 'components/**/*.js', 'routes.js', 'initializers/*.js', 'instance-initializers/*.js'], { exclude: ['templates/**'] }),
+    // engine.js imports the rest. The components are public for the host's
+    // re-exports, and the initializers for the tests that import them.
+    addon.publicEntrypoints(['engine.js', 'routes.js', 'components/**/*.js', 'initializers/*.js', 'instance-initializers/*.js']),
     addon.importMetaGlob(),
     addon.dependencies(),
     babel({
@@ -19,7 +17,7 @@ export default {
       babelHelpers: 'bundled',
       configFile: fileURLToPath(new URL('./babel.publish.config.cjs', import.meta.url)),
     }),
-    addon.hbs(),
+    addon.gjs(),
     addon.keepAssets(['**/*.css']),
     addon.clean(),
   ],

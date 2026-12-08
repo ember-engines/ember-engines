@@ -1,12 +1,10 @@
 import Controller from '@ember/controller';
-import * as emberService from '@ember/service';
-const service = emberService.service ?? emberService.inject;
-import { action } from '@ember/object';
+import { service } from '@ember/service';
 
-export default class IndexRouteController extends Controller {
+export default class IndexController extends Controller {
   @service router;
 
-  @action goToPostWithChinese() {
+  goToPostWithChinese = () => {
     this.router.transitionTo('post', 1, { queryParams: { lang: 'Chinese' } });
   };
 }

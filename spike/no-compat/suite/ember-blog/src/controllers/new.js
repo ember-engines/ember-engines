@@ -1,16 +1,14 @@
 import Controller from '@ember/controller';
-import { action } from '@ember/object';
-import * as emberService from '@ember/service';
-const service = emberService.service ?? emberService.inject;
+import { service } from '@ember/service';
 
-export default class NewRouteController extends Controller {
+export default class NewController extends Controller {
   @service router;
 
-  @action goAway() {
+  goAway = () => {
     this.router.transitionTo('post', 1);
-  }
+  };
 
-  @action goAwayViaURL() {
+  goAwayViaURL = () => {
     this.router.transitionTo('/post/1');
-  }
+  };
 }

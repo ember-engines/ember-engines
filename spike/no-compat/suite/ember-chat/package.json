@@ -10,8 +10,7 @@
   "exports": {
     "./engine": "./dist/engine.js",
     "./engine.js": "./dist/engine.js",
-    "./addon-main.js": "./addon-main.cjs",
-    "./*": "./dist/*.js"
+    "./addon-main.js": "./addon-main.cjs"
   },
   "files": [
     "addon-main.cjs",

@@ -7,7 +7,7 @@ const addon = new Addon({ srcDir: 'src', destDir: 'dist' });
 export default {
   output: addon.output(),
   plugins: [
-    addon.publicEntrypoints(['components/**/*.js'], { exclude: [] }),
+    addon.publicEntrypoints(['components/**/*.js']),
     addon.importMetaGlob(),
     addon.dependencies(),
     babel({
@@ -15,7 +15,7 @@ export default {
       babelHelpers: 'bundled',
       configFile: fileURLToPath(new URL('./babel.publish.config.cjs', import.meta.url)),
     }),
-    addon.hbs(),
+    addon.gjs(),
     addon.keepAssets(['**/*.css']),
     addon.clean(),
   ],
