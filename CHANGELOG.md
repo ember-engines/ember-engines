@@ -1,5 +1,16 @@
 # Changelog
 
+## Release (2026-12-08)
+
+* ember-engines 0.14.1 (patch)
+
+#### :bug: Bug Fix
+* `ember-engines`
+  * [#923](https://github.com/ember-engines/ember-engines/pull/923) Skip babel-plugin-compact-reexports on Babel 8 ([@aklkv](https://github.com/aklkv))
+
+#### Committers: 1
+- Alexey Kulakov ([@aklkv](https://github.com/aklkv))
+
 ## Release (2026-12-07)
 
 * ember-engines 0.14.0 (major)

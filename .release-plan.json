@@ -1,30 +1,18 @@
 {
   "solution": {
     "ember-engines": {
-      "impact": "major",
-      "oldVersion": "0.13.1",
-      "newVersion": "0.14.0",
+      "impact": "patch",
+      "oldVersion": "0.14.0",
+      "newVersion": "0.14.1",
       "tagName": "latest",
       "constraints": [
         {
-          "impact": "major",
-          "reason": "Appears in changelog section :boom: Breaking Change"
-        },
-        {
-          "impact": "minor",
-          "reason": "Appears in changelog section :rocket: Enhancement"
-        },
-        {
           "impact": "patch",
           "reason": "Appears in changelog section :bug: Bug Fix"
-        },
-        {
-          "impact": "patch",
-          "reason": "Appears in changelog section :house: Internal"
         }
       ],
       "pkgJSONPath": "./packages/ember-engines/package.json"
     }
   },
-  "description": "## Release (2026-12-07)\n\n* ember-engines 0.14.0 (major)\n\n#### :boom: Breaking Change\n* `ember-engines`\n  * [#927](https://github.com/ember-engines/ember-engines/pull/927) Move to ember-cli-htmlbars 7 ([@aklkv](https://github.com/aklkv))\n\n#### :rocket: Enhancement\n* `ember-engines`\n  * [#925](https://github.com/ember-engines/ember-engines/pull/925) Keep Ember 7.5's route lookup when loading lazy engines ([@aklkv](https://github.com/aklkv))\n\n#### :bug: Bug Fix\n* `ember-engines`\n  * [#919](https://github.com/ember-engines/ember-engines/pull/919) Document Vite/Embroider engine setup and hint at duplicate ember-source ([@villander](https://github.com/villander))\n\n#### :house: Internal\n* `ember-engines`\n  * [#926](https://github.com/ember-engines/ember-engines/pull/926) Fix the Ember 7 try scenarios ([@aklkv](https://github.com/aklkv))\n\n#### Committers: 2\n- Alexey Kulakov ([@aklkv](https://github.com/aklkv))\n- Michael Villander ([@villander](https://github.com/villander))\n"
+  "description": "## Release (2026-12-08)\n\n* ember-engines 0.14.1 (patch)\n\n#### :bug: Bug Fix\n* `ember-engines`\n  * [#923](https://github.com/ember-engines/ember-engines/pull/923) Skip babel-plugin-compact-reexports on Babel 8 ([@aklkv](https://github.com/aklkv))\n\n#### Committers: 1\n- Alexey Kulakov ([@aklkv](https://github.com/aklkv))\n"
 }
