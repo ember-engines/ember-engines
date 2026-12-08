@@ -7,6 +7,11 @@ on:
     paths:
       - spike/no-compat/**
       - .github/workflows/spike-no-compat.yml
+  # So the results show on the pull request too. The demo deploys only on push.
+  pull_request:
+    paths:
+      - spike/no-compat/**
+      - .github/workflows/spike-no-compat.yml
   workflow_dispatch: {}
 
 concurrency:
