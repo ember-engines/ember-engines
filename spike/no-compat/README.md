@@ -275,7 +275,7 @@ would remember it as missing.
    so a demo app spreads the same `modules` as any host.
    `pnpm demo:no-registration` shows the failure without it. Filed as
    embroider-build/embroider#2863, which waits on Embroider's config file
-   support.
+   support (embroider-build/embroider#2846).
 2. **Use `@embroider/router` 4.0 or later.** 3.x only enables lazy loading
    when the macros global config has `@embroider/core: { active: true }`, which
    only compat sets. embroider-build/embroider#2848 removed that gate, and 4.0.0
