@@ -1,5 +1,6 @@
-{{~#if (has-block)~}}
-  {{yield}}
-{{~else~}}
-  {{this.linkTitle}}
-{{~/if~}}
+<a
+  class={{this.class}}
+  ...attributes
+  href={{this.href}}
+  {{on "click" this.navigate}}
+>{{yield}}</a>
