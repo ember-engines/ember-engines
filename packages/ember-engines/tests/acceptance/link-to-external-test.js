@@ -58,6 +58,49 @@ module('Acceptance | link-to-external', function (hooks) {
     assert.dom('[data-test=query]').hasAttribute('href', '/post/3?lang=en');
   });
 
+  test('builds a URL that its route can read for an array in `@query`', async function (assert) {
+    this.owner.register(
+      'controller:post',
+      class extends Controller {
+        queryParams = ['tags'];
+        tags = [];
+      },
+    );
+    setupLinks(
+      this.owner,
+      hbs`<LinkToExternal @route="post" @model={{1}} @query={{hash tags=(array "a" "b")}} data-test="link">Post</LinkToExternal>`,
+    );
+    await visit('/');
+    await visit(
+      this.element.querySelector('[data-test=link]').getAttribute('href'),
+    );
+
+    assert.deepEqual(this.owner.lookup('controller:post').tags, ['a', 'b']);
+  });
+
+  test('takes the names that query params have in the URL', async function (assert) {
+    this.owner.register(
+      'controller:post',
+      class extends Controller {
+        queryParams = [{ page: 'p' }];
+        page = 1;
+      },
+    );
+    setupLinks(
+      this.owner,
+      hbs`<LinkToExternal @route="post" @model={{1}} @query={{hash p=3}} data-test="link">Post</LinkToExternal>`,
+    );
+    await visit('/');
+
+    assert.dom('[data-test=link]').hasAttribute('href', '/post/1?p=3');
+
+    await click('[data-test=link]');
+
+    assert.strictEqual(currentURL(), '/post/1?p=3');
+    assert.strictEqual(this.owner.lookup('controller:post').page, 3);
+    assert.dom('[data-test=link]').hasClass('active');
+  });
+
   test('is active on its own route', async function (assert) {
     setupLinks(
       this.owner,
@@ -202,43 +245,6 @@ module('Acceptance | link-to-external', function (hooks) {
     assert.strictEqual(currentURL(), '/post/1');
   });
 
-  test('shows that a transition is on its way', async function (assert) {
-    let finish;
-
-    this.owner.register(
-      'route:post',
-      class extends Route {
-        model() {
-          return new Promise((resolve) => (finish = resolve));
-        }
-      },
-    );
-    setupLinks(
-      this.owner,
-      hbs`
-        <LinkToExternal @route="index" data-test="from">Home</LinkToExternal>
-        <LinkToExternal @route="post" @model="1" data-test="to">Post</LinkToExternal>
-      `,
-    );
-    await visit('/');
-
-    const transition = this.owner
-      .lookup('service:router')
-      .transitionTo('/post/1');
-    await waitFor('.ember-transitioning-in');
-
-    assert.dom('[data-test=from]').hasClass('ember-transitioning-out');
-    assert.dom('[data-test=to]').hasClass('ember-transitioning-in');
-
-    finish({ id: 1 });
-    await transition;
-    await settled();
-
-    assert.dom('[data-test=from]').doesNotHaveClass('ember-transitioning-out');
-    assert.dom('[data-test=to]').doesNotHaveClass('ember-transitioning-in');
-    assert.dom('[data-test=to]').hasClass('active');
-  });
-
   test('uses the current params for the models it was not given', async function (assert) {
     setupLinks(
       this.owner,
@@ -253,76 +259,102 @@ module('Acceptance | link-to-external', function (hooks) {
     assert.dom('[data-test=link]').hasAttribute('href', '/post/2');
   });
 
-  test('keeps the current route without `@route`', async function (assert) {
-    setupLinks(
-      this.owner,
-      hbs`<LinkToExternal @query={{hash lang="en"}} data-test="link">English</LinkToExternal>`,
-    );
-    await visit('/post/1');
-
-    assert.dom('[data-test=link]').hasAttribute('href', '/post/1?lang=en');
-
-    await visit('/');
-
-    assert.dom('[data-test=link]').hasAttribute('href', '/?lang=en');
-  });
-
-  test('keeps the current route during a loading substate', async function (assert) {
+  module('in substates', function (hooks) {
+    // A post waits for `finish`, or fails if its ID is `missing`.
     let finish;
 
-    this.owner.register(
-      'route:post',
-      class extends Route {
-        model() {
-          return new Promise((resolve) => (finish = resolve));
-        }
-      },
-    );
-    this.owner.register('template:loading', hbs`<p data-test="loading"></p>`);
-    setupLinks(
-      this.owner,
-      hbs`
-        <LinkToExternal @query={{hash lang="en"}} data-test="link">English</LinkToExternal>
-        {{outlet}}
-      `,
-    );
-    await visit('/');
+    hooks.beforeEach(function () {
+      this.owner.register(
+        'route:post',
+        class extends Route {
+          model({ id }) {
+            if (id === 'missing') {
+              throw new Error('no post');
+            }
 
-    const transition = this.owner
-      .lookup('service:router')
-      .transitionTo('/post/1');
-    await waitFor('[data-test=loading]');
+            return new Promise((resolve) => (finish = () => resolve({ id })));
+          }
+        },
+      );
+      this.owner.register('template:loading', hbs`<p data-test="loading"></p>`);
+      this.owner.register('template:error', hbs`<p data-test="error"></p>`);
+    });
 
-    assert.dom('[data-test=link]').hasAttribute('href', '/?lang=en');
+    // `start` starts a transition to a post.
+    async function showPost(start) {
+      const transition = start();
+      await waitFor('[data-test=loading]');
+      finish();
+      await transition;
+      await settled();
+    }
 
-    finish({ id: 1 });
-    await transition;
-    await settled();
+    // Its `href` uses the params of the current route.
+    async function setupCurrentPostLink(owner) {
+      const controller = setupLinks(
+        owner,
+        hbs`
+          {{#if this.hasPost}}
+            <LinkToExternal @route="post" data-test="link">Post</LinkToExternal>
+          {{/if}}
+          {{outlet}}
+        `,
+      );
+      await showPost(() => visit('/post/1'));
+      controller.set('hasPost', true);
+      await settled();
+    }
 
-    assert.dom('[data-test=link]').hasAttribute('href', '/post/1?lang=en');
-  });
+    test('is active once the app has loaded', async function (assert) {
+      setupLinks(
+        this.owner,
+        hbs`
+          <LinkToExternal @route="post" @model="1" data-test="link">Post</LinkToExternal>
+          {{outlet}}
+        `,
+      );
+      const transition = visit('/post/1');
+      await waitFor('[data-test=loading]');
 
-  test('keeps the current route in an error substate', async function (assert) {
-    this.owner.register(
-      'route:post',
-      class extends Route {
-        model() {
-          throw new Error('no post');
-        }
-      },
-    );
-    this.owner.register('template:error', hbs`<p data-test="error"></p>`);
-    setupLinks(
-      this.owner,
-      hbs`
-        <LinkToExternal @query={{hash lang="en"}} data-test="link">English</LinkToExternal>
-        {{outlet}}
-      `,
-    );
-    await visit('/');
-    await visit('/post/1');
+      assert.dom('[data-test=link]').doesNotHaveClass('active');
 
-    assert.dom('[data-test=error]').exists();
-    assert.dom('[data-test=link]').hasAttribute('href', '/?lang=en');
+      finish();
+      await transition;
+
+      assert.dom('[data-test=link]').hasClass('active');
+    });
+
+    // `visit` changes the URL first, like the browser's back button.
+    for (const [name, goTo] of Object.entries({
+      transitionTo: (owner, url) =>
+        owner.lookup('service:router').transitionTo(url),
+      visit: (owner, url) => visit(url),
+    })) {
+      test(`keeps its URL while a post loads with ${name}`, async function (assert) {
+        await setupCurrentPostLink(this.owner);
+
+        assert.dom('[data-test=link]').hasAttribute('href', '/post/1');
+
+        const transition = goTo(this.owner, '/post/2');
+        await waitFor('[data-test=loading]');
+
+        assert.dom('[data-test=link]').hasAttribute('href', '/post/1');
+
+        finish();
+        await transition;
+        await settled();
+
+        assert.dom('[data-test=link]').hasAttribute('href', '/post/2');
+      });
+
+      test(`keeps its URL when a post fails with ${name}`, async function (assert) {
+        await setupCurrentPostLink(this.owner);
+        await goTo(this.owner, '/post/missing');
+        await settled();
+
+        assert.dom('[data-test=error]').exists();
+        assert.dom('[data-test=link]').hasAttribute('href', '/post/1');
+      });
+    }
   });
 });

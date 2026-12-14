@@ -1,5 +1,7 @@
 import { capabilities, setComponentManager } from '@ember/component';
 import { assert, warn } from '@ember/debug';
+import { getEngineParent } from '@ember/engine';
+import { tracked } from '@glimmer/tracking';
 
 const SUPPORTED_ARGUMENTS = [
   'route',
@@ -25,26 +27,70 @@ function isSimpleClick(event) {
   return !modifier && event.button === 0;
 }
 
+function getHost(owner) {
+  const parent = getEngineParent(owner);
+
+  return parent ? getHost(parent) : owner;
+}
+
+// `urlFor` writes arrays in a format that routes can't read back.
+function serializeQuery(query) {
+  return Object.fromEntries(
+    Object.entries(query).map(([key, value]) => [
+      key,
+      Array.isArray(value) ? JSON.stringify(value) : value,
+    ]),
+  );
+}
+
 function classFor(className, defaultClass) {
   return className === true || isMissing(className) ? defaultClass : className;
 }
 
+// Counts the transitions that have finished. `currentURL` and `currentRoute`
+// also change for loading and error substates, which don't have the params of the
+// route they replace.
+class FinishedTransitions {
+  @tracked count = 0;
+
+  constructor(router) {
+    // Tests often replace the router service with a stub that has no events.
+    router.on?.('routeDidChange', ({ to }) => {
+      // This event also comes after an error substate, with the failed route.
+      if (to.name === router.currentRouteName) {
+        this.count++;
+      }
+    });
+  }
+}
+
+const finishedTransitions = new WeakMap();
+
+function getFinishedTransitions(router) {
+  if (!finishedTransitions.has(router)) {
+    finishedTransitions.set(router, new FinishedTransitions(router));
+  }
+
+  return finishedTransitions.get(router);
+}
+
 /**
   Links to one of the engine's external routes. It takes the arguments that
-  `<LinkTo>` takes, and works the same way:
+  `<LinkTo>` takes, and `@route` is required:
 
   ```handlebars
   <LinkToExternal @route="home">Go home</LinkToExternal>
   ```
 
-  It follows Ember's own `<LinkTo>`, which can't be reused because it always adds
-  the engine's mount point to the route name.
+  Ember's own `<LinkTo>` can't be used for this, because it always adds the
+  engine's mount point to the route name. This one uses the app's router service
+  instead, so its URLs are the ones that `router.urlFor` returns.
 */
 export default class LinkToExternal {
   constructor(owner, args) {
     assert(
-      'You must provide at least one of the `@route`, `@model`, `@models` or `@query` arguments to `<LinkToExternal>`.',
-      'route' in args || 'model' in args || 'models' in args || 'query' in args,
+      'You must provide the `@route` argument to `<LinkToExternal>`.',
+      'route' in args,
     );
     assert(
       'You cannot provide both the `@model` and `@models` arguments to `<LinkToExternal>`.',
@@ -60,26 +106,11 @@ export default class LinkToExternal {
 
     this.owner = owner;
     this.args = args;
-    this.routing = owner.lookup('service:-routing');
-  }
-
-  // `currentRouteName` also changes for loading and error substates, which can't
-  // be linked to. `currentState` only changes once a transition has finished.
-  get currentRoute() {
-    const { currentState, currentRouteName } = this.routing;
-
-    if (!this.lastRoute || this.lastRoute.state !== currentState) {
-      this.lastRoute = { state: currentState, name: currentRouteName };
-    }
-
-    return this.lastRoute.name;
+    this.router = getHost(owner).lookup('service:router');
+    this.finishedTransitions = getFinishedTransitions(this.router);
   }
 
   get route() {
-    if (!('route' in this.args)) {
-      return this.currentRoute;
-    }
-
     const { route } = this.args;
 
     return isMissing(route) ? route : this.externalRoute(route);
@@ -100,8 +131,8 @@ export default class LinkToExternal {
     return 'model' in this.args ? [this.args.model] : [];
   }
 
-  get query() {
-    return { ...this.args.query };
+  get routeArgs() {
+    return this.routeArgsWith({ ...this.args.query });
   }
 
   get isLoading() {
@@ -113,32 +144,32 @@ export default class LinkToExternal {
       return '#';
     }
 
-    const { routing, route, models, query } = this;
+    const { router, route } = this;
+    const query = serializeQuery({ ...this.args.query });
 
-    // The URL can use the current params, so it has to follow every transition.
-    routing.currentState;
+    // The URL can use the current params, which `urlFor` doesn't track.
+    this.finishedTransitions.count;
 
     try {
-      return routing.generateURL(route, models, query);
+      return router.urlFor(...this.routeArgsWith(query));
     } catch (error) {
+      // Before the first transition, as in a rendering test, there are no params.
+      if (isMissing(router.currentURL)) {
+        return undefined;
+      }
+
       error.message = `While generating link to external route "${route}": ${error.message}`;
       throw error;
     }
   }
 
   get class() {
-    const { args, routing } = this;
-    const { currentState, targetState } = routing;
-    const isActive = this.isActiveIn(currentState);
-    const willBeActive =
-      currentState === targetState ? isActive : this.isActiveIn(targetState);
+    const { args, isActive, isLoading } = this;
 
     return [
       isActive && classFor(args.activeClass, 'active'),
-      this.isLoading && classFor(args.loadingClass, 'loading'),
+      isLoading && classFor(args.loadingClass, 'loading'),
       args.disabled && classFor(args.disabledClass, 'disabled'),
-      isActive && !willBeActive && 'ember-transitioning-out',
-      !isActive && willBeActive && 'ember-transitioning-in',
     ]
       .filter(Boolean)
       .join(' ');
@@ -150,12 +181,19 @@ export default class LinkToExternal {
     return this.owner.mountPoint ? this.owner._getExternalRoute(name) : name;
   }
 
-  isActiveIn(routerState) {
-    if (!routerState || this.isLoading) {
+  routeArgsWith(queryParams) {
+    return [this.route, ...this.models, { queryParams }];
+  }
+
+  get isActive() {
+    const { router } = this;
+
+    // `isActive` only follows the URL. When the app starts in a loading substate,
+    // that doesn't change once the route has loaded.
+    if (!router.currentRoute || this.isLoading) {
       return false;
     }
 
-    const { routing } = this;
     const currentWhen = this.args['current-when'];
 
     if (typeof currentWhen === 'boolean') {
@@ -165,22 +203,10 @@ export default class LinkToExternal {
     if (typeof currentWhen === 'string') {
       return currentWhen
         .split(' ')
-        .some((name) =>
-          routing.isActiveForRoute(
-            [],
-            undefined,
-            this.externalRoute(name),
-            routerState,
-          ),
-        );
+        .some((name) => router.isActive(this.externalRoute(name)));
     }
 
-    return routing.isActiveForRoute(
-      this.models,
-      this.query,
-      this.route,
-      routerState,
-    );
+    return router.isActive(...this.routeArgs);
   }
 
   navigate = (event) => {
@@ -206,12 +232,11 @@ export default class LinkToExternal {
       return;
     }
 
-    this.routing.transitionTo(
-      this.route,
-      this.models,
-      this.query,
-      this.args.replace === true,
-    );
+    if (this.args.replace === true) {
+      this.router.replaceWith(...this.routeArgs);
+    } else {
+      this.router.transitionTo(...this.routeArgs);
+    }
   };
 }
 
