@@ -16,7 +16,7 @@
   },
   "devDependencies": {
     "@babel/core": "^7.28.5",
-    "ember-source": "~7.5.0-beta.4"
+    "ember-source": "~7.5.0"
   },
   "peerDependencies": {
     "ember-source": ">=7.2.0"

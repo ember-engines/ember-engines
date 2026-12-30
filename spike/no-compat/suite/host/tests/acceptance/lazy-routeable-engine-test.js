@@ -41,14 +41,16 @@ module('Acceptance | lazy routable engine', function (hooks) {
   });
 
   test('it should pause to load JS and CSS assets if previous deep link into a lazy Engine has failed', async function (assert) {
-    assert.expect(6);
+    assert.expect(5);
 
     const loadError = new Error('rejected');
 
-    // ensure that the global rejection handler isn't hit
-    // this is reset automatically by @ember/test-helpers
+    // Before Ember 7.5, `Ember.onerror` gets the error too, which would fail the test.
+    // This is reset automatically by @ember/test-helpers.
     setupOnerror((error) => {
-      assert.strictEqual(error, loadError);
+      if (error !== loadError) {
+        throw error;
+      }
     });
 
     try {
@@ -56,7 +58,7 @@ module('Acceptance | lazy routable engine', function (hooks) {
 
       await assert.rejects(
         visit('/routable-engine-demo/blog/new'),
-        'The engine failed to load.',
+        /rejected/,
       );
     } finally {
       this.engineLoads.error = undefined;
@@ -174,12 +176,9 @@ module('Acceptance | lazy routable engine', function (hooks) {
   });
 
   test('it should bubble the bundle error to the application', async function (assert) {
-    assert.expect(3);
-
     const loadError = new Error('rejected');
     this.engineLoads.error = loadError;
 
-    let routeDidError = false;
     let routeError;
     //TODO refactor form actions
     this.owner.register(
@@ -187,30 +186,27 @@ module('Acceptance | lazy routable engine', function (hooks) {
       Route.extend({
         actions: {
           error(error) {
-            routeDidError = true;
             routeError = error;
           },
         },
       }),
     );
 
-    // ensure that the global rejection handler isn't hit
-    // this is reset automatically by @ember/test-helpers
+    // Before Ember 7.5, `Ember.onerror` gets the error too, which would fail the test.
+    // This is reset automatically by @ember/test-helpers.
     setupOnerror((error) => {
-      assert.strictEqual(error, loadError, 'the error the load rejected with');
-
-      assert.ok(
-        routeDidError,
-        'expected dummy/routes/application actions.error to have been invoked',
-      );
-      assert.strictEqual(
-        error,
-        routeError,
-        'expected dummy/routes/application actions.error to have the same argument as the visit rejects with',
-      );
+      if (error !== loadError) {
+        throw error;
+      }
     });
 
-    // does not reject because the setupOnerror above doesn't re-throw
+    // This doesn't reject, because the application handles the error.
     await visit('/routable-engine-demo/blog/new');
+
+    assert.strictEqual(
+      routeError,
+      loadError,
+      'the application gets the error the load rejected with',
+    );
   });
 });

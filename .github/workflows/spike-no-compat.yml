@@ -61,9 +61,7 @@ jobs:
 
   suite:
     # ember-engines' own tests and fixture engines, moved to v2, in a no-compat
-    # host and a compat host. The lockfile's ember-source is 7.5 beta, which
-    # fails three of the tests in v1's CI too, so that leg passes only when
-    # exactly those three fail.
+    # host and a compat host.
     name: ember-engines suite (Ember ${{ matrix.ember }})
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -75,8 +73,7 @@ jobs:
             override: 7.2.1
           - ember: 7.4.2
             override: 7.4.2
-          - ember: 7.5 beta, from the lockfile
-            known-failures: suite/known-failures/ember-7.5-beta.txt
+          - ember: 7.5, from the lockfile
     defaults:
       run:
         working-directory: spike/no-compat
@@ -102,10 +99,10 @@ jobs:
         id: build
         run: pnpm build:suite
       - name: No-compat host
-        run: node scripts/test-suite-host.mjs suite-host ${{ matrix.known-failures }}
+        run: pnpm --filter suite-host test
       - name: Compat host
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: node scripts/test-suite-host.mjs suite-host-compat ${{ matrix.known-failures }}
+        run: pnpm --filter suite-host-compat test
 
   demo:
     name: Deploy the demo to GitHub Pages

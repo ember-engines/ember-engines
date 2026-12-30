@@ -246,8 +246,8 @@ importers:
         specifier: ^9.1.0
         version: 9.2.1(@ember/test-helpers@5.8.0(@babel/core@8.1.3))(qunit@2.26.0)
       ember-source:
-        specifier: ~7.5.0-beta.4
-        version: 7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1)
+        specifier: ~7.5.0
+        version: 7.5.0(@glimmer/component@2.2.1)(supports-color@8.1.1)
       qunit:
         specifier: ^2.26.0
         version: 2.26.0
@@ -274,13 +274,13 @@ importers:
         version: 8.3.2(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1)
       ember-cli-htmlbars:
         specifier: ^7.0.1
-        version: 7.0.1(@babel/core@7.29.13(supports-color@8.1.1))(ember-source@7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1))(supports-color@8.1.1)
+        version: 7.0.1(@babel/core@7.29.13(supports-color@8.1.1))(ember-source@7.5.0(@glimmer/component@2.2.1)(supports-color@8.1.1))(supports-color@8.1.1)
       ember-engines:
         specifier: ^0.14.0
-        version: 0.14.0(ember-source@7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1))(supports-color@8.1.1)
+        version: 0.14.0(ember-source@7.5.0(@glimmer/component@2.2.1)(supports-color@8.1.1))(supports-color@8.1.1)
       ember-load-initializers:
         specifier: ^3.0.1
-        version: 3.0.1(ember-source@7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1))
+        version: 3.0.1(ember-source@7.5.0(@glimmer/component@2.2.1)(supports-color@8.1.1))
       ember-resolver:
         specifier: ^13.3.0
         version: 13.3.0
@@ -289,8 +289,8 @@ importers:
         specifier: ^7.28.5
         version: 7.29.13(supports-color@8.1.1)
       ember-source:
-        specifier: ~7.5.0-beta.4
-        version: 7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1)
+        specifier: ~7.5.0
+        version: 7.5.0(@glimmer/component@2.2.1)(supports-color@8.1.1)
 
   comments:
     dependencies:
@@ -320,8 +320,8 @@ importers:
         specifier: ^4.0.1
         version: 4.0.2
       ember-source:
-        specifier: ~7.5.0-beta.4
-        version: 7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1)
+        specifier: ~7.5.0
+        version: 7.5.0(@glimmer/component@2.2.1)(supports-color@8.1.1)
       rollup:
         specifier: ^4.63.3
         version: 4.68.8
@@ -374,8 +374,8 @@ importers:
         specifier: ^9.1.0
         version: 9.2.1(@ember/test-helpers@5.8.0(@babel/core@8.1.3))(qunit@2.26.0)
       ember-source:
-        specifier: ~7.5.0-beta.4
-        version: 7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1)
+        specifier: ~7.5.0
+        version: 7.5.0(@glimmer/component@2.2.1)(supports-color@8.1.1)
       qunit:
         specifier: ^2.26.0
         version: 2.26.0
@@ -459,13 +459,13 @@ importers:
         version: 7.3.0(@babel/core@8.1.3)(@types/node@26.6.10)(debug@4.4.3(supports-color@8.1.1))(ejs@3.1.10)(handlebars@4.7.10)(supports-color@8.1.1)(underscore@1.13.8)
       ember-engines:
         specifier: ^0.14.0
-        version: 0.14.0(ember-source@7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1))(supports-color@8.1.1)
+        version: 0.14.0(ember-source@7.5.0(@glimmer/component@2.2.1)(supports-color@8.1.1))(supports-color@8.1.1)
       ember-engines-runtime:
         specifier: workspace:*
         version: link:../runtime
       ember-load-initializers:
         specifier: ^3.0.1
-        version: 3.0.1(ember-source@7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1))
+        version: 3.0.1(ember-source@7.5.0(@glimmer/component@2.2.1)(supports-color@8.1.1))
       ember-qunit:
         specifier: ^9.1.0
         version: 9.2.1(@ember/test-helpers@5.8.0(@babel/core@8.1.3))(qunit@2.26.0)
@@ -473,8 +473,8 @@ importers:
         specifier: ^13.3.0
         version: 13.3.0
       ember-source:
-        specifier: ~7.5.0-beta.4
-        version: 7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1)
+        specifier: ~7.5.0
+        version: 7.5.0(@glimmer/component@2.2.1)(supports-color@8.1.1)
       qunit:
         specifier: ^2.26.0
         version: 2.26.0
@@ -528,8 +528,8 @@ importers:
         specifier: ^4.0.1
         version: 4.0.2
       ember-source:
-        specifier: ~7.5.0-beta.4
-        version: 7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1)
+        specifier: ~7.5.0
+        version: 7.5.0(@glimmer/component@2.2.1)(supports-color@8.1.1)
       rollup:
         specifier: ^4.63.3
         version: 4.68.8
@@ -562,8 +562,8 @@ importers:
         specifier: ^4.0.1
         version: 4.0.2
       ember-source:
-        specifier: ~7.5.0-beta.4
-        version: 7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1)
+        specifier: ~7.5.0
+        version: 7.5.0(@glimmer/component@2.2.1)(supports-color@8.1.1)
       rollup:
         specifier: ^4.63.3
         version: 4.68.8
@@ -593,8 +593,8 @@ importers:
         specifier: ^4.0.1
         version: 4.0.2
       ember-source:
-        specifier: ~7.5.0-beta.4
-        version: 7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1)
+        specifier: ~7.5.0
+        version: 7.5.0(@glimmer/component@2.2.1)(supports-color@8.1.1)
       rollup:
         specifier: ^4.63.3
         version: 4.68.8
@@ -627,8 +627,8 @@ importers:
         specifier: ^4.0.1
         version: 4.0.2
       ember-source:
-        specifier: ~7.5.0-beta.4
-        version: 7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1)
+        specifier: ~7.5.0
+        version: 7.5.0(@glimmer/component@2.2.1)(supports-color@8.1.1)
       rollup:
         specifier: ^4.63.3
         version: 4.68.8
@@ -661,8 +661,8 @@ importers:
         specifier: ^4.0.1
         version: 4.0.2
       ember-source:
-        specifier: ~7.5.0-beta.4
-        version: 7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1)
+        specifier: ~7.5.0
+        version: 7.5.0(@glimmer/component@2.2.1)(supports-color@8.1.1)
       rollup:
         specifier: ^4.63.3
         version: 4.68.8
@@ -698,8 +698,8 @@ importers:
         specifier: ^4.0.1
         version: 4.0.2
       ember-source:
-        specifier: ~7.5.0-beta.4
-        version: 7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1)
+        specifier: ~7.5.0
+        version: 7.5.0(@glimmer/component@2.2.1)(supports-color@8.1.1)
       rollup:
         specifier: ^4.63.3
         version: 4.68.8
@@ -759,10 +759,10 @@ importers:
         version: 9.2.1(@ember/test-helpers@5.8.0(@babel/core@8.1.3))(qunit@2.26.0)
       ember-sinon-qunit:
         specifier: ^7.5.0
-        version: 7.5.0(@babel/core@8.1.3)(ember-source@7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1))(qunit@2.26.0)(sinon@21.1.2)
+        version: 7.5.0(@babel/core@8.1.3)(ember-source@7.5.0(@glimmer/component@2.2.1)(supports-color@8.1.1))(qunit@2.26.0)(sinon@21.1.2)
       ember-source:
-        specifier: ~7.5.0-beta.4
-        version: 7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1)
+        specifier: ~7.5.0
+        version: 7.5.0(@glimmer/component@2.2.1)(supports-color@8.1.1)
       qunit:
         specifier: ^2.26.0
         version: 2.26.0
@@ -849,10 +849,10 @@ importers:
         version: 13.3.0
       ember-sinon-qunit:
         specifier: ^7.5.0
-        version: 7.5.0(@babel/core@8.1.3)(ember-source@7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1))(qunit@2.26.0)(sinon@21.1.2)
+        version: 7.5.0(@babel/core@8.1.3)(ember-source@7.5.0(@glimmer/component@2.2.1)(supports-color@8.1.1))(qunit@2.26.0)(sinon@21.1.2)
       ember-source:
-        specifier: ~7.5.0-beta.4
-        version: 7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1)
+        specifier: ~7.5.0
+        version: 7.5.0(@glimmer/component@2.2.1)(supports-color@8.1.1)
       qunit:
         specifier: ^2.26.0
         version: 2.26.0
@@ -894,8 +894,8 @@ importers:
         specifier: ^4.0.1
         version: 4.0.2
       ember-source:
-        specifier: ~7.5.0-beta.4
-        version: 7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1)
+        specifier: ~7.5.0
+        version: 7.5.0(@glimmer/component@2.2.1)(supports-color@8.1.1)
       rollup:
         specifier: ^4.63.3
         version: 4.68.8
@@ -928,8 +928,8 @@ importers:
         specifier: ^4.0.1
         version: 4.0.2
       ember-source:
-        specifier: ~7.5.0-beta.4
-        version: 7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1)
+        specifier: ~7.5.0
+        version: 7.5.0(@glimmer/component@2.2.1)(supports-color@8.1.1)
       rollup:
         specifier: ^4.63.3
         version: 4.68.8
@@ -3466,6 +3466,7 @@ packages:
   dts-resolver@3.0.0:
     resolution: {integrity: sha512-1T1f+z+4tl9XD+m+0HBgWoL/nm0bOIffyWaUuUSBlFg/86IWvfx+wjNaO/ybU0AJzG9/Mi5hBUgGV6zCmWEN7Q==}
     engines: {node: ^22.18.0 || >=24.0.0}
+    deprecated: 'Deprecated: oxc-resolver now has a built-in .d.ts resolver. Use ResolverFactory#resolveDtsSync from oxc-resolver >= 11.25.0 instead. See https://github.com/sxzz/dts-resolver#migration'
     peerDependencies:
       oxc-resolver: '>=11.0.0'
     peerDependenciesMeta:
@@ -3597,8 +3598,8 @@ packages:
       qunit: ^2.0.0
       sinon: '>=15.0.3'
 
-  ember-source@7.5.0-beta.4:
-    resolution: {integrity: sha512-mKFKz0LZJ6oPwo9D5uyqrNRjf2vZutgQWH3ko30hh9QOadHOXL1J87iC8rWRyz4y0ERItiID//iwh8e/g0ekdA==}
+  ember-source@7.5.0:
+    resolution: {integrity: sha512-Fbyk2KhEk53tRnV/sIvwhdyOQv7PhZVjO6HUqB8sd2y9TrD4oI6OG5V1ZDCBYECnJWmIxAATVUah1XfTg2HeUg==}
     engines: {node: '>= 20.19'}
     peerDependencies:
       '@glimmer/component': '>= 1.1.2'
@@ -9597,7 +9598,7 @@ snapshots:
 
   ember-cli-get-component-path-option@1.0.0: {}
 
-  ember-cli-htmlbars@7.0.1(@babel/core@7.29.13(supports-color@8.1.1))(ember-source@7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1))(supports-color@8.1.1):
+  ember-cli-htmlbars@7.0.1(@babel/core@7.29.13(supports-color@8.1.1))(ember-source@7.5.0(@glimmer/component@2.2.1)(supports-color@8.1.1))(supports-color@8.1.1):
     dependencies:
       '@babel/core': 7.29.13(supports-color@8.1.1)
       '@ember/edition-utils': 1.2.0
@@ -9605,7 +9606,7 @@ snapshots:
       broccoli-debug: 0.6.5(supports-color@8.1.1)
       broccoli-persistent-filter: 3.1.3(supports-color@8.1.1)
       broccoli-plugin: 4.0.7(supports-color@8.1.1)
-      ember-source: 7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1)
+      ember-source: 7.5.0(@glimmer/component@2.2.1)(supports-color@8.1.1)
       fs-tree-diff: 2.0.1(supports-color@8.1.1)
       heimdalljs-logger: 0.1.10(supports-color@8.1.1)
       js-string-escape: 1.0.1
@@ -9796,7 +9797,7 @@ snapshots:
       - walrus
       - whiskers
 
-  ember-engines@0.14.0(ember-source@7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1))(supports-color@8.1.1):
+  ember-engines@0.14.0(ember-source@7.5.0(@glimmer/component@2.2.1)(supports-color@8.1.1))(supports-color@8.1.1):
     dependencies:
       '@babel/core': 7.29.13(supports-color@8.1.1)
       '@embroider/macros': 1.21.4(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1)
@@ -9812,19 +9813,19 @@ snapshots:
       calculate-cache-key-for-tree: 2.0.0
       ember-asset-loader: 2.0.0(supports-color@8.1.1)
       ember-cli-babel: 8.3.2(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1)
-      ember-cli-htmlbars: 7.0.1(@babel/core@7.29.13(supports-color@8.1.1))(ember-source@7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1))(supports-color@8.1.1)
+      ember-cli-htmlbars: 7.0.1(@babel/core@7.29.13(supports-color@8.1.1))(ember-source@7.5.0(@glimmer/component@2.2.1)(supports-color@8.1.1))(supports-color@8.1.1)
       ember-cli-preprocess-registry: 5.0.1(supports-color@8.1.1)
       ember-cli-string-utils: 1.1.0
       ember-cli-version-checker: 5.1.2(supports-color@8.1.1)
-      ember-source: 7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1)
+      ember-source: 7.5.0(@glimmer/component@2.2.1)(supports-color@8.1.1)
       lodash: 4.18.1
     transitivePeerDependencies:
       - '@glint/template'
       - supports-color
 
-  ember-load-initializers@3.0.1(ember-source@7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1)):
+  ember-load-initializers@3.0.1(ember-source@7.5.0(@glimmer/component@2.2.1)(supports-color@8.1.1)):
     dependencies:
-      ember-source: 7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1)
+      ember-source: 7.5.0(@glimmer/component@2.2.1)(supports-color@8.1.1)
 
   ember-qunit@9.2.1(@ember/test-helpers@5.8.0(@babel/core@8.1.3))(qunit@2.26.0):
     dependencies:
@@ -9845,18 +9846,18 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  ember-sinon-qunit@7.5.0(@babel/core@8.1.3)(ember-source@7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1))(qunit@2.26.0)(sinon@21.1.2):
+  ember-sinon-qunit@7.5.0(@babel/core@8.1.3)(ember-source@7.5.0(@glimmer/component@2.2.1)(supports-color@8.1.1))(qunit@2.26.0)(sinon@21.1.2):
     dependencies:
       '@embroider/addon-shim': 1.11.0
       '@types/sinon': 17.0.4
       decorator-transforms: 2.4.0(@babel/core@8.1.3)
-      ember-source: 7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1)
+      ember-source: 7.5.0(@glimmer/component@2.2.1)(supports-color@8.1.1)
       qunit: 2.26.0
       sinon: 21.1.2
     transitivePeerDependencies:
       - '@babel/core'
 
-  ember-source@7.5.0-beta.4(@glimmer/component@2.2.1)(supports-color@8.1.1):
+  ember-source@7.5.0(@glimmer/component@2.2.1)(supports-color@8.1.1):
     dependencies:
       '@babel/core': 7.29.13(supports-color@8.1.1)
       '@embroider/addon-shim': 1.11.0
