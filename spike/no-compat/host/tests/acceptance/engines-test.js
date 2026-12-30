@@ -1,5 +1,5 @@
 import { module, test } from 'qunit';
-import { click, currentURL, find, visit } from '@ember/test-helpers';
+import { click, currentURL, find, visit, waitFor } from '@ember/test-helpers';
 import { setupApplicationTest } from 'ember-qunit';
 
 // Set when an engine's engine.js module is evaluated, which happens once per
@@ -29,6 +29,31 @@ module('Acceptance | engines', function (hooks) {
     assert.true(loaded('blog'), 'blog JS loaded on visit');
     assert.true(hasCssRule('data-test-blog'), 'blog CSS loaded on visit');
     assert.false(loaded('comments'), 'the nested engine is not loaded with its parent');
+  });
+
+  test('the host shows its loading template while an engine downloads', async function (assert) {
+    await visit('/');
+
+    let bundle = globalThis._embroiderEngineBundles_.find(({ names }) => names.includes('blog'));
+    let { load } = bundle;
+    let release;
+    let released = new Promise((resolve) => (release = resolve));
+    bundle.load = () => released.then(() => load());
+
+    try {
+      let visiting = visit('/blog');
+      await waitFor('[data-test-loading]');
+      assert.dom('[data-test-blog]').doesNotExist();
+
+      release();
+      await visiting;
+      assert.dom('[data-test-loading]').doesNotExist();
+      assert.dom('[data-test-blog]').exists();
+    } finally {
+      // Otherwise the router's test waiter would block the next tests.
+      release();
+      bundle.load = load;
+    }
   });
 
   test('a host LinkTo into an inner engine route with a model works', async function (assert) {

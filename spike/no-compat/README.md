@@ -3,7 +3,7 @@
 What a v2 engine and its runtime need so that an app runs them without
 `@embroider/compat`, and so that a compat app can run the same engines during
 a migration. Tested on ember-source 7.5.0, @embroider/core 4.6.10,
-@embroider/router 4.0.1,
+@embroider/router 4.1.0,
 @embroider/vite 1.8, Vite 8.3, Babel 8.
 
 A production build of `host` runs at <https://aklkv.github.io/ember-engines/>. It
@@ -41,10 +41,10 @@ on Node 24 and 26 with 7.5.0.
 
 ## What it shows
 
-- `host` and `host-compat` run the same 19 acceptance tests and 6 runtime
+- `host` and `host-compat` run the same 20 acceptance tests and 6 runtime
   tests. The compat copies are generated from `host/tests`, so the two can't
   drift. The tests cover:
-  - JS and CSS loading lazily;
+  - JS and CSS loading lazily, with the host's `loading` template meanwhile;
   - a host `LinkTo` into an inner engine route before load;
   - host services through `dependencies.services`;
   - Sass;
@@ -273,10 +273,11 @@ would remember it as missing.
    when the macros global config has `@embroider/core: { active: true }`, which
    only compat sets. embroider-build/embroider#2848 removed that gate, and 4.0.0
    is the first release without it. 4.0.1 also recovers when a bundle fails to
-   load (embroider-build/embroider#2870). It reads lazy engines from the
-   global in both kinds of app, unpatched. A first-class API for loading
-   routes and engines lazily, instead of a global, is what emberjs/rfcs#1267
-   proposes.
+   load (embroider-build/embroider#2870), and 4.1.0 shows the nearest `loading`
+   template while one downloads (embroider-build/embroider#2873). It reads lazy
+   engines from the global in both kinds of app, unpatched. A first-class API
+   for loading routes and engines lazily, instead of a global, is what
+   emberjs/rfcs#1267 proposes.
 3. **Register nested routable engines on the host.** Ember's router builds
    every routable engine instance from the root owner. The plugin finds them
    through the engines' dependencies.
