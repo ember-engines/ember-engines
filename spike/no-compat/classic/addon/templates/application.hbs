@@ -1,0 +1,9 @@
+<section data-test-classic>
+  <h2>Classic engine (v1)</h2>
+  <p data-test-classic-user>{{this.session.user}}</p>
+  <LinkTo @route="index" data-test-classic-index>Index</LinkTo>
+  <LinkTo @route="detail" @model="3" data-test-classic-detail>Detail 3</LinkTo>
+  <LinkToExternal @route="home" data-test-classic-home>Home</LinkToExternal>
+  <LinkToExternal @route="blog" data-test-classic-blog>Blog (a v2 engine)</LinkToExternal>
+  {{outlet}}
+</section>
