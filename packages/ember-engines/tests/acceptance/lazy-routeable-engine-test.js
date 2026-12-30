@@ -110,18 +110,17 @@ module('Acceptance | lazy routable engine', function (hooks) {
   });
 
   test('@classiconly it should pause to load JS and CSS assets if previous deep link into a lazy Engine has failed', async function (assert) {
-    assert.expect(9);
+    assert.expect(8);
 
     const jsLoader = this.loader.__assetLoaders.js;
     const cssLoader = this.loader.__assetLoaders.css;
 
-    // ensure that the global rejection handler isn't hit (RSVP promises that reject end up going through Ember.onerror)
-    // this is reset automatically by @ember/test-helpers
+    // Before Ember 7.5, `Ember.onerror` gets the error too, which would fail the test.
+    // This is reset automatically by @ember/test-helpers.
     setupOnerror((error) => {
-      assert.strictEqual(
-        error.message,
-        'The bundle "ember-blog" failed to load.',
-      );
+      if (error.name !== 'BundleLoadError') {
+        throw error;
+      }
     });
 
     try {
@@ -132,7 +131,7 @@ module('Acceptance | lazy routable engine', function (hooks) {
 
       await assert.rejects(
         visit('/routable-engine-demo/blog/new'),
-        'The bundle "ember-blog" failed to load.',
+        /The bundle "ember-blog" failed to load\./,
       );
     } finally {
       this.loader.defineLoader('js', jsLoader);
@@ -256,13 +255,10 @@ module('Acceptance | lazy routable engine', function (hooks) {
   });
 
   test('@classiconly it should bubble the bundle error to the application', async function (assert) {
-    assert.expect(7);
-
     const failLoader = () => RSVP.reject('rejected');
 
     this.loader.defineLoader('css', failLoader);
 
-    let routeDidError = false;
     let routeError;
     //TODO refactor form actions
     this.owner.register(
@@ -270,41 +266,36 @@ module('Acceptance | lazy routable engine', function (hooks) {
       Route.extend({
         actions: {
           error(error) {
-            routeDidError = true;
             routeError = error;
           },
         },
       }),
     );
 
-    // ensure that the global rejection handler isn't hit (RSVP promises that reject end up going through Ember.onerror)
-    // this is reset automatically by @ember/test-helpers
+    // Before Ember 7.5, `Ember.onerror` gets the error too, which would fail the test.
+    // This is reset automatically by @ember/test-helpers.
     setupOnerror((error) => {
-      assert.strictEqual(error.name, 'BundleLoadError');
-      assert.strictEqual(
-        error.message,
-        'The bundle "ember-blog" failed to load.',
-      );
-      assert.strictEqual(error.errors.length, 1, 'expects only one error');
-      let nestedError = error.errors[0];
-      assert.strictEqual(nestedError.name, 'AssetLoadError');
-      assert.strictEqual(
-        nestedError.message,
-        'The css asset with uri "/engines-dist/ember-blog/assets/engine.css" failed to load with the error: rejected.',
-      );
-
-      assert.ok(
-        routeDidError,
-        'expected dummy/routes/application actions.error to have been invoked',
-      );
-      assert.strictEqual(
-        error,
-        routeError,
-        'expected dummy/routes/application actions.error to have the same argument as the visit rejects with',
-      );
+      if (error.name !== 'BundleLoadError') {
+        throw error;
+      }
     });
 
-    // does not reject because the setupOnerror above doesn't re-throw
+    // This doesn't reject, because the application handles the error.
     await visit('/routable-engine-demo/blog/new');
+
+    assert.strictEqual(routeError.name, 'BundleLoadError');
+    assert.strictEqual(
+      routeError.message,
+      'The bundle "ember-blog" failed to load.',
+    );
+    assert.strictEqual(routeError.errors.length, 1, 'expects only one error');
+
+    const [nestedError] = routeError.errors;
+
+    assert.strictEqual(nestedError.name, 'AssetLoadError');
+    assert.strictEqual(
+      nestedError.message,
+      'The css asset with uri "/engines-dist/ember-blog/assets/engine.css" failed to load with the error: rejected.',
+    );
   });
 });
