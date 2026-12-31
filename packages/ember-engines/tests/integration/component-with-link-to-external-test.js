@@ -20,18 +20,7 @@ module(
       this.owner._externalRoutes['home'] = 'application';
     });
 
-    test('component renders with link-to-external [curly braces]', async function (assert) {
-      await render(hbs`
-        <TestComponent>
-          <LinkTo @route="view">Link To</LinkTo>
-          {{#link-to-external "home"}}Link To External{{/link-to-external}}
-        </TestComponent>
-      `);
-
-      assert.ok(this.element);
-    });
-
-    test('component renders with link-to-external [angle brackets]', async function (assert) {
+    test('component renders with link-to-external', async function (assert) {
       await render(hbs`
         <TestComponent>
           <LinkTo @route="view">Link To</LinkTo>

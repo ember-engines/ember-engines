@@ -1,5 +1,9 @@
-{{~#if (has-block)~}}
-  {{yield}}
-{{~else~}}
-  {{this.linkTitle}}
-{{~/if~}}
+<a
+  {{! The rule doesn't know that an `<a>` with an `href` is a link. }}
+  {{! template-lint-disable no-unsupported-role-attributes }}
+  class={{this.class}}
+  aria-disabled={{if @disabled "true"}}
+  ...attributes
+  href={{this.href}}
+  {{on "click" this.navigate}}
+>{{yield}}</a>

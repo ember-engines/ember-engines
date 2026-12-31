@@ -13,6 +13,7 @@
 {{outlet}}
 
 <LinkToExternal @route="home" class="routable-post-home-link">Go home</LinkToExternal>
+<LinkToExternal @route="home" @query={{hash lang="English"}} @current-when="home" class="routable-post-home-current-when-link">Go home in English</LinkToExternal>
 <LinkTo @route="index" class="routable-post-blog-home-link">Go to blog home</LinkTo>
 <LinkTo @route="application" class="routable-post-blog-home-link-app">Also goes to blog home</LinkTo>
 <LinkTo @query={{hash lang="Japanese"}} class="routable-post-jp-link">Go to Japanese version</LinkTo>

@@ -23,4 +23,14 @@ module('Acceptance | routeless engine demo', function (hooks) {
 
     assert.dom('.click-count').hasText('1');
   });
+
+  test('links to the external route of a routeless engine', async function (assert) {
+    await visit('/routeless-engine-demo');
+
+    assert.dom('.routeless-home-link').hasAttribute('href', '/');
+
+    await click('.routeless-home-link');
+
+    assert.strictEqual(currentURL(), '/');
+  });
 });

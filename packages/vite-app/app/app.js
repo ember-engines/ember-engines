@@ -20,6 +20,9 @@ export default class App extends Application {
     'ember-chat': {
       dependencies: {
         services: ['store'],
+        externalRoutes: {
+          home: 'application',
+        },
       },
     },
   };
