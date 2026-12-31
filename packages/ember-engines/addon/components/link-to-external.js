@@ -16,6 +16,16 @@ const SUPPORTED_ARGUMENTS = [
   'disabledClass',
 ];
 
+// What to do instead of arguments that only the classic component took.
+const REPLACEMENTS = {
+  bubbles: 'Stop the event in your own `{{on "click"}}` handler.',
+  disabledWhen: 'Use `@disabled`.',
+  eventName: 'Navigate with the router service in your own `{{on}}` handler.',
+  loadingHref: 'The `href` is always `#` while the link is loading.',
+  preventDefault: 'Leave it out, or use an `<a>` to load the whole page.',
+  tagName: 'It is always an `<a>`.',
+};
+
 function isMissing(value) {
   return value === null || value === undefined;
 }
@@ -99,7 +109,10 @@ export default class LinkToExternal {
 
     for (const name of Object.keys(args)) {
       assert(
-        `\`<LinkToExternal>\` does not support the \`@${name}\` argument. HTML attributes go on it without the \`@\`.`,
+        `\`<LinkToExternal>\` does not support the \`@${name}\` argument. ${
+          REPLACEMENTS[name] ??
+          "If it's an HTML attribute, write it without the `@`."
+        }`,
         SUPPORTED_ARGUMENTS.includes(name),
       );
     }
@@ -175,10 +188,11 @@ export default class LinkToExternal {
       .join(' ');
   }
 
-  // Without a mount point, the name is already one of the app's routes. That's
-  // the case in the app itself, and in an engine rendered with `{{mount}}`.
+  // Outside an engine, the name is already one of the app's routes.
   externalRoute(name) {
-    return this.owner.mountPoint ? this.owner._getExternalRoute(name) : name;
+    return getEngineParent(this.owner)
+      ? this.owner._getExternalRoute(name)
+      : name;
   }
 
   routeArgsWith(queryParams) {
@@ -188,8 +202,9 @@ export default class LinkToExternal {
   get isActive() {
     const { router } = this;
 
-    // `isActive` only follows the URL. When the app starts in a loading substate,
-    // that doesn't change once the route has loaded.
+    // Unlike `urlFor`, `isActive` tracks the URL, so this doesn't need `count`.
+    // When the app starts in a loading substate, the URL doesn't change once the
+    // route has loaded, but `currentRoute` does.
     if (!router.currentRoute || this.isLoading) {
       return false;
     }
@@ -206,7 +221,14 @@ export default class LinkToExternal {
         .some((name) => router.isActive(this.externalRoute(name)));
     }
 
-    return router.isActive(...this.routeArgs);
+    try {
+      return router.isActive(...this.routeArgs);
+    } catch {
+      // `isActive` passes strings from the URL to the route's own
+      // `serializeQueryParam`, which can throw if it expects something else.
+      // emberjs/ember.js#21988 fixes that.
+      return false;
+    }
   }
 
   navigate = (event) => {
@@ -232,7 +254,7 @@ export default class LinkToExternal {
       return;
     }
 
-    if (this.args.replace === true) {
+    if (this.args.replace) {
       this.router.replaceWith(...this.routeArgs);
     } else {
       this.router.transitionTo(...this.routeArgs);

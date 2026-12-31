@@ -21,7 +21,11 @@ module('Integration | Component | link-to-external', function (hooks) {
   test('it names the arguments it does not support', function (assert) {
     assert.throws(
       () => new LinkToExternal(this.owner, { route: 'home', tagName: 'li' }),
-      /does not support the `@tagName` argument/,
+      /does not support the `@tagName` argument\. It is always an `<a>`/,
+    );
+    assert.throws(
+      () => new LinkToExternal(this.owner, { route: 'home', title: 'Home' }),
+      /does not support the `@title` argument\. If it's an HTML attribute, write it without the `@`/,
     );
   });
 

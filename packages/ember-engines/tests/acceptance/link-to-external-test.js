@@ -1,4 +1,3 @@
-/* eslint-disable ember/no-private-routing-service */
 import { module, test } from 'qunit';
 import { setupApplicationTest } from 'ember-qunit';
 import {
@@ -11,6 +10,7 @@ import {
 import Controller from '@ember/controller';
 import Route from '@ember/routing/route';
 import { hbs } from 'ember-cli-htmlbars';
+import { dependencySatisfies, macroCondition } from '@embroider/macros';
 
 module('Acceptance | link-to-external', function (hooks) {
   setupApplicationTest(hooks);
@@ -78,6 +78,44 @@ module('Acceptance | link-to-external', function (hooks) {
     assert.deepEqual(this.owner.lookup('controller:post').tags, ['a', 'b']);
   });
 
+  // `urlFor` doesn't call the route's `serializeQueryParam`, so the two URLs
+  // differ for a route that has its own.
+  test('only uses a custom `serializeQueryParam` when it is clicked', async function (assert) {
+    this.owner.register(
+      'route:post',
+      class extends Route {
+        serializeQueryParam(value) {
+          return value.join('.');
+        }
+
+        deserializeQueryParam(value) {
+          return value.split('.');
+        }
+      },
+    );
+    this.owner.register(
+      'controller:post',
+      class extends Controller {
+        queryParams = ['tags'];
+        tags = [];
+      },
+    );
+    setupLinks(
+      this.owner,
+      hbs`<LinkToExternal @route="post" @model={{1}} @query={{hash tags=(array "a" "b")}} data-test="link">Post</LinkToExternal>`,
+    );
+    await visit('/');
+
+    assert
+      .dom('[data-test=link]')
+      .hasAttribute('href', `/post/1?tags=${encodeURIComponent('["a","b"]')}`);
+
+    await click('[data-test=link]');
+
+    assert.strictEqual(currentURL(), '/post/1?tags=a.b');
+    assert.deepEqual(this.owner.lookup('controller:post').tags, ['a', 'b']);
+  });
+
   test('takes the names that query params have in the URL', async function (assert) {
     this.owner.register(
       'controller:post',
@@ -125,6 +163,33 @@ module('Acceptance | link-to-external', function (hooks) {
     assert.dom('[data-test=default]').hasClass('active');
     assert.dom('[data-test=default]').doesNotHaveClass('true');
   });
+
+  // Since Ember 4.3, `RouterService#isActive` returns `false` for any query params
+  // while the URL has an array in it. emberjs/ember.js#21988 fixes that, and then
+  // the link should be active on both URLs.
+  if (macroCondition(dependencySatisfies('ember-source', '>=4.3.0'))) {
+    test('is not active with `@query` while the URL has an array query param', async function (assert) {
+      this.owner.register(
+        'controller:post',
+        class extends Controller {
+          queryParams = ['page', 'tags'];
+          page = 1;
+          tags = [];
+        },
+      );
+      setupLinks(
+        this.owner,
+        hbs`<LinkToExternal @route="post" @model={{1}} @query={{hash page=3}} data-test="link">Post</LinkToExternal>`,
+      );
+      await visit('/post/1?page=3');
+
+      assert.dom('[data-test=link]').hasClass('active');
+
+      await visit(`/post/1?page=3&tags=${encodeURIComponent('["a"]')}`);
+
+      assert.dom('[data-test=link]').doesNotHaveClass('active');
+    });
+  }
 
   test('is active on the routes in `@current-when`', async function (assert) {
     setupLinks(
@@ -178,12 +243,15 @@ module('Acceptance | link-to-external', function (hooks) {
       hbs`
         <LinkToExternal @route="post" @model={{1}} @disabled={{true}} data-test="link">Post</LinkToExternal>
         <LinkToExternal @route="post" @model={{1}} @disabled={{true}} @disabledClass="off" data-test="custom">Post</LinkToExternal>
+        <LinkToExternal @route="post" @model={{1}} data-test="enabled">Post</LinkToExternal>
       `,
     );
     await visit('/');
 
     assert.dom('[data-test=link]').hasClass('disabled');
     assert.dom('[data-test=custom]').hasClass('off');
+    assert.dom('[data-test=link]').hasAria('disabled', 'true');
+    assert.dom('[data-test=enabled]').doesNotHaveAria('disabled');
 
     await click('[data-test=link]');
 
@@ -193,19 +261,23 @@ module('Acceptance | link-to-external', function (hooks) {
   test('replaces the history entry with `@replace`', async function (assert) {
     setupLinks(
       this.owner,
-      hbs`<LinkToExternal @route="post" @model={{1}} @replace={{true}} data-test="link">Post</LinkToExternal>`,
+      hbs`
+        <LinkToExternal @route="post" @model={{1}} @replace={{true}} data-test="true">Post</LinkToExternal>
+        <LinkToExternal @route="post" @model={{2}} @replace="true" data-test="string">Post</LinkToExternal>
+      `,
     );
     await visit('/');
 
-    const { location } = this.owner.lookup('router:main');
+    const { location } = this.owner.lookup('service:router');
     location.replaceURL = (url) => {
       assert.step(`replace with ${url}`);
       location.setURL(url);
     };
-    await click('[data-test=link]');
+    await click('[data-test=true]');
+    await click('[data-test=string]');
 
-    assert.strictEqual(currentURL(), '/post/1');
-    assert.verifySteps(['replace with /post/1']);
+    assert.strictEqual(currentURL(), '/post/2');
+    assert.verifySteps(['replace with /post/1', 'replace with /post/2']);
   });
 
   test('leaves other kinds of clicks to the browser', async function (assert) {
@@ -229,8 +301,11 @@ module('Acceptance | link-to-external', function (hooks) {
       };
 
       window.addEventListener('click', listener);
-      await click(selector, options);
-      window.removeEventListener('click', listener);
+      try {
+        await click(selector, options);
+      } finally {
+        window.removeEventListener('click', listener);
+      }
 
       return handled;
     };
